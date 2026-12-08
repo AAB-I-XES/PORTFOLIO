@@ -5,6 +5,7 @@
   --font-serif: "Playfair Display", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-display: "gunter", "Times New Roman", ui-serif, Georgia, serif;
+  --font-grotesk: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
   --font-hero: "am-tobruk", sans-serif;
   --font-hero-label: "am-tobruk", sans-serif;
   
@@ -109,5 +110,46 @@ html {
   }
   100% {
     background-position: 0% 50%;
+  }
+}
+
+.studio-progress {
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: #f1f3f6;
+  transform-origin: top;
+  transform: scaleY(0);
+  z-index: 45;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.studio-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: #ffffff;
+  mix-blend-mode: difference;
+  z-index: 160;
+  pointer-events: none;
+  transition: width 0.3s ease, height 0.3s ease, margin 0.3s ease, opacity 0.2s ease;
+}
+
+.studio-cursor.is-large {
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .studio-cursor {
+    display: none;
   }
 }

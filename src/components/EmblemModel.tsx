@@ -38,15 +38,18 @@ export default function EmblemModel() {
     gradient.addColorStop(1, "#0c1018");
     context.fillStyle = gradient;
     context.fillRect(0, 0, 1024, 512);
-    context.fillStyle = "#fff";
-    [
-      [60, 80, 200, 60],
-      [380, 50, 260, 36],
-      [740, 90, 180, 70],
-      [200, 300, 120, 24],
-      [600, 320, 220, 22],
-      [880, 240, 100, 40],
-    ].forEach((rect) => context.fillRect(rect[0], rect[1], rect[2], rect[3]));
+    const studioRects: Array<[number, number, number, number, string]> = [
+      [60, 80, 200, 60, "#ffffff"],
+      [380, 50, 260, 36, "#ffffff"],
+      [740, 90, 180, 70, "#ffffff"],
+      [200, 300, 120, 24, "#9fc4ff"],
+      [600, 320, 220, 22, "#ffd2b0"],
+      [880, 240, 100, 40, "#c9b8ff"],
+    ];
+    studioRects.forEach(([x, y, w, h, color]) => {
+      context.fillStyle = color;
+      context.fillRect(x, y, w, h);
+    });
 
     const environmentTexture = new THREE.CanvasTexture(environmentCanvas);
     environmentTexture.mapping = THREE.EquirectangularReflectionMapping;
@@ -115,11 +118,78 @@ export default function EmblemModel() {
       emblem.add(new THREE.Mesh(geometry, material));
     });
 
+    const uniformTime = { value: 0 };
+    const wobbleAmp = { value: 0.07 };
+    const applyWobble = (mat: THREE.MeshPhysicalMaterial, ampRef: { value: number }) => {
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uT = uniformTime;
+        shader.uniforms.uA = ampRef;
+        shader.vertexShader = shader.vertexShader
+          .replace("#include <common>", "#include <common>\nuniform float uT;\nuniform float uA;")
+          .replace(
+            "#include <begin_vertex>",
+            "#include <begin_vertex>\ntransformed += normal * sin(position.x * 3.0 + uT * 1.3) * sin(position.y * 2.7 - uT) * uA;",
+          );
+      };
+    };
+
+    const knotMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0xd2d4d7,
+      metalness: 1,
+      roughness: 0.28,
+      roughnessMap: satinTexture,
+      bumpMap: satinTexture,
+      bumpScale: 0.35,
+      envMapIntensity: 1.6,
+      clearcoat: 0.3,
+      clearcoatRoughness: 0.15,
+    });
+    const chromeMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0xe6e9ed,
+      metalness: 1,
+      roughness: 0.06,
+      envMapIntensity: 1.8,
+    });
+    applyWobble(knotMaterial, { value: 0.03 });
+    applyWobble(chromeMaterial, wobbleAmp);
+
+    const knotGeometry = new THREE.TorusKnotGeometry(0.8, 0.27, 240, 28, 2, 3);
+    const knotMesh = new THREE.Mesh(knotGeometry, knotMaterial);
+
+    const blobGeometry = new THREE.IcosahedronGeometry(1, 5);
+    const blobPos = blobGeometry.attributes.position;
+    const blobVertex = new THREE.Vector3();
+    for (let i = 0; i < blobPos.count; i++) {
+      blobVertex.fromBufferAttribute(blobPos, i);
+      blobVertex.multiplyScalar(
+        1 +
+          0.14 * Math.sin(blobVertex.x * 2.3 + 1) * Math.sin(blobVertex.y * 2.1) +
+          0.1 * Math.sin(blobVertex.z * 3.1 + blobVertex.x * 1.7),
+      );
+      blobPos.setXYZ(i, blobVertex.x, blobVertex.y, blobVertex.z);
+    }
+    blobGeometry.computeVertexNormals();
+    const blobMesh = new THREE.Mesh(blobGeometry, chromeMaterial);
+
+    knotMesh.visible = false;
+    blobMesh.visible = false;
+    scene.add(knotMesh, blobMesh);
+
+    const pointLight = new THREE.PointLight(0xdfe9ff, 1.6, 0, 2);
+    scene.add(pointLight);
+
     let rotationX = 0;
     let rotationY = 0;
     let distance = 15.5;
     let sway = true;
     let time = 0;
+    let orbitAngle = 0;
+    let lastScrollY = window.scrollY;
+    let scrollVelocity = 0;
+    let orbPresence = 0;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let introProgress = reduceMotion ? 1 : 0;
+    let lastFrameTime = performance.now();
     let dragging = false;
     let dragPointerId: number | null = null;
     let lastX = 0;
@@ -138,25 +208,27 @@ export default function EmblemModel() {
       opacity: 1,
     };
     const hero = document.getElementById("hero");
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let scrollAnimation: gsap.core.Tween | null = null;
+    let gsapContext: gsap.Context | null = null;
 
     if (hero && !reduceMotion) {
       gsap.registerPlugin(ScrollTrigger);
-      scrollAnimation = gsap.to(scrollPose, {
-        scale: 0.42,
-        rotationX: 0.9,
-        rotationY: Math.PI * 1.4,
-        lift: 1.5,
-        ease: "none",
-        scrollTrigger: {
-          trigger: hero,
-          start: "top top",
-          end: "+=100%",
-          scrub: 0.7,
-          pin: true,
-          pinSpacing: true,
-        },
+      gsapContext = gsap.context(() => {
+        scrollAnimation = gsap.to(scrollPose, {
+          scale: 0.42,
+          rotationX: 0.9,
+          rotationY: Math.PI * 1.4,
+          lift: 1.5,
+          ease: "none",
+          scrollTrigger: {
+            trigger: hero,
+            start: "top top",
+            end: "+=100%",
+            scrub: 0.7,
+            pin: true,
+            pinSpacing: true,
+          },
+        });
       });
     }
 
@@ -210,13 +282,18 @@ export default function EmblemModel() {
       );
       const heroProgress = clamp01(scrollY / (viewportHeight * 0.9));
       const wide = camera.aspect > 1;
-      const visibleHeight = 2 * distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const effectiveDistance = Math.max(
+        distance,
+        (8.2 / (wide ? 0.7 : 0.94)) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.max(0.35, camera.aspect)),
+      );
+      const visibleHeight = 2 * effectiveDistance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const visibleWidth = visibleHeight * camera.aspect;
       const aboutTop = document.getElementById("bio")?.getBoundingClientRect().top ?? viewportHeight;
       const workTop = document.getElementById("projects")?.getBoundingClientRect().top ?? viewportHeight * 2;
       const aboutProgress = ease(clamp01((viewportHeight * 0.85 - aboutTop) / (viewportHeight * 0.6)));
       const workProgress = ease(clamp01((viewportHeight * 0.85 - workTop) / (viewportHeight * 0.45)));
       const sectionProgress = aboutProgress * (1 - workProgress);
+      orbPresence = reduceMotion ? 0 : sectionProgress;
 
       if (reduceMotion) {
         pagePose.x = 0;
@@ -255,22 +332,96 @@ export default function EmblemModel() {
       pagePose.rotationZ += (targets.rotationZ - pagePose.rotationZ) * smoothing;
       pagePose.opacity += (targets.opacity - pagePose.opacity) * smoothing;
     };
+
+    const placeOrbitMesh = (
+      mesh: THREE.Mesh,
+      angleOffset: number,
+      presence: number,
+      sizeRatio: number,
+      spin: number,
+      visibleWidth: number,
+      visibleHeight: number,
+      wide: boolean,
+    ) => {
+      mesh.visible = presence > 0.003;
+      if (!mesh.visible) return;
+      const radius = visibleHeight * (wide ? 0.34 : 0.25);
+      const orbitX = emblem.position.x + Math.cos(orbitAngle + angleOffset) * radius * (wide ? 1.3 : 1);
+      const orbitY = emblem.position.y + Math.sin(orbitAngle + angleOffset) * radius * 0.6;
+      mesh.position.set(
+        mix(angleOffset ? -visibleWidth * 0.9 : visibleWidth * 0.9, orbitX, presence),
+        mix(angleOffset ? -visibleHeight * 0.9 : visibleHeight * 0.6, orbitY, presence),
+        1.4,
+      );
+      mesh.scale.setScalar(sizeRatio * visibleHeight);
+      mesh.rotation.set(spin * 0.7 + pointerY * 0.6, spin + pointerX * 0.9, spin * 0.3);
+    };
+
     const animate = () => {
+      const now = performance.now();
+      const deltaSeconds = Math.min(0.05, Math.max(0, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+      if (introProgress < 1) {
+        introProgress = Math.min(1, introProgress + deltaSeconds * 0.65);
+      }
+      const introEase = ease(clamp01(introProgress));
+      const introScale = mix(0.6, 1, introEase);
+      const introRotationY = (1 - introEase) * Math.PI * 1.2;
+      const introOpacity = introEase;
+
       time += 0.01;
+      uniformTime.value = now / 1000;
       updatePagePose();
       const scrollY = ScrollSmoother.get()?.scrollTop() ?? window.scrollY;
+      const deltaY = scrollY - lastScrollY;
+      lastScrollY = scrollY;
+      scrollVelocity += (Math.min(Math.abs(deltaY), 90) - scrollVelocity) * 0.08;
+      orbitAngle += 0.004 + scrollVelocity * 0.0006;
+      wobbleAmp.value = 0.07 + scrollVelocity * 0.004;
+
       const heroEnd = scrollAnimation?.scrollTrigger?.end ?? window.innerHeight;
       const introRelease = ease(clamp01((scrollY - heroEnd) / (window.innerHeight * 0.5)));
-      const introScale = mix(scrollPose.scale, 1, introRelease);
+      const scrollScale = mix(scrollPose.scale, 1, introRelease);
       emblem.rotation.set(
         rotationX + scrollPose.rotationX + pagePose.rotationX + (sway ? Math.sin(time * 0.7) * 0.12 : 0),
-        rotationY + scrollPose.rotationY + pagePose.rotationY + (sway ? Math.sin(time) * 0.45 : 0),
+        rotationY + scrollPose.rotationY + pagePose.rotationY + introRotationY + (sway ? Math.sin(time) * 0.45 : 0),
         pagePose.rotationZ,
       );
-      emblem.scale.setScalar(introScale * pagePose.scale);
+      emblem.scale.setScalar(scrollScale * pagePose.scale * introScale);
       emblem.position.set(pagePose.x, -1.5 + scrollPose.lift + pagePose.y, 0);
-      material.opacity = pagePose.opacity;
-      camera.position.set(0, 0, distance);
+      material.opacity = pagePose.opacity * introOpacity;
+
+      const wide = camera.aspect > 1;
+      const effectiveDistance = Math.max(
+        distance,
+        (8.2 / (wide ? 0.7 : 0.94)) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.max(0.35, camera.aspect)),
+      );
+      const visibleHeight = 2 * effectiveDistance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const visibleWidth = visibleHeight * camera.aspect;
+      pointLight.position.set(pointerX * visibleWidth, -pointerY * visibleHeight, 4);
+      const scrollRatio = scrollY / Math.max(1, window.innerHeight);
+      placeOrbitMesh(
+        knotMesh,
+        0,
+        orbPresence,
+        wide ? 0.1 : 0.07,
+        uniformTime.value * 0.3 + scrollRatio * 1.4,
+        visibleWidth,
+        visibleHeight,
+        wide,
+      );
+      placeOrbitMesh(
+        blobMesh,
+        Math.PI,
+        ease(clamp01(orbPresence * 1.3 - 0.15)),
+        wide ? 0.08 : 0.055,
+        -uniformTime.value * 0.25 - scrollRatio * 1.1,
+        visibleWidth,
+        visibleHeight,
+        wide,
+      );
+
+      camera.position.set(0, 0, effectiveDistance);
       camera.lookAt(0, 0, 0);
       renderer.render(scene, camera);
       frame = window.requestAnimationFrame(animate);
@@ -288,8 +439,8 @@ export default function EmblemModel() {
 
     return () => {
       window.cancelAnimationFrame(frame);
-      scrollAnimation?.scrollTrigger?.kill();
-      scrollAnimation?.kill();
+      gsapContext?.revert();
+      scrollAnimation = null;
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
@@ -299,6 +450,10 @@ export default function EmblemModel() {
       emblem.children.forEach((child) => {
         if (child instanceof THREE.Mesh) child.geometry.dispose();
       });
+      knotGeometry.dispose();
+      blobGeometry.dispose();
+      knotMaterial.dispose();
+      chromeMaterial.dispose();
       material.dispose();
       satinTexture.dispose();
       scene.environment?.dispose();

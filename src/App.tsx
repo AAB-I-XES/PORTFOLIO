@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
+import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ScrollSmoother } from "gsap/ScrollSmoother";
 import LoadingScreen from "./components/LoadingScreen";
 import StaggeredMenu, { type StaggeredMenuItem } from "./components/StaggeredMenu";
 import EmblemModel from "./components/EmblemModel";
@@ -12,7 +12,7 @@ import SkillsSection from "./components/SkillsSection";
 import ProjectsSection from "./components/ProjectsSection";
 import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import aboutMenuImage from "../assets/pic3.jpg";
 import skillsMenuImage from "../assets/Firefly_Gemini Flash_remove the person statue here 336738.png";
 import projectsMenuImage from "../assets/bg-im2.png";
@@ -34,7 +34,9 @@ const socialItems = [
 
 export default function App() {
   const prefersReducedMotion = useReducedMotion();
-  const smootherRef = useRef<ScrollSmoother | null>(null);
+  const lenisRef = useRef<Lenis | null>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const cursorRef = useRef<HTMLDivElement>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isExitingLoader, setIsExitingLoader] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -43,8 +45,8 @@ export default function App() {
   const handleScrollToSection = (targetId: string) => {
     const target = document.getElementById(targetId);
     if (target) {
-      if (smootherRef.current) {
-        smootherRef.current.scrollTo(target, !prefersReducedMotion, "top top");
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(target, { immediate: Boolean(prefersReducedMotion) });
       } else {
         target.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
       }
@@ -62,8 +64,10 @@ export default function App() {
   useEffect(() => {
     if (isLoading || isMenuOpen) {
       document.body.style.overflow = "hidden";
+      lenisRef.current?.stop();
     } else {
       document.body.style.overflow = "unset";
+      lenisRef.current?.start();
     }
     return () => {
       document.body.style.overflow = "unset";
@@ -71,20 +75,77 @@ export default function App() {
   }, [isLoading, isMenuOpen]);
 
   useEffect(() => {
-    if (isLoading) return;
+    if (isLoading || prefersReducedMotion) return;
 
-    gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
-    const smoother = ScrollSmoother.create({
-      wrapper: "#smooth-wrapper",
-      content: "#smooth-content",
-      smooth: prefersReducedMotion ? 0 : 1.2,
-      effects: !prefersReducedMotion,
+    gsap.registerPlugin(ScrollTrigger);
+    const lenis = new Lenis({
+      duration: 1.2,
+      smoothWheel: true,
     });
-    smootherRef.current = smoother;
+    lenisRef.current = lenis;
+
+    const onLenisScroll = () => ScrollTrigger.update();
+    lenis.on("scroll", onLenisScroll);
+
+    const onTick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(onTick);
+    gsap.ticker.lagSmoothing(0);
+    ScrollTrigger.refresh();
 
     return () => {
-      smoother.kill();
-      smootherRef.current = null;
+      gsap.ticker.remove(onTick);
+      lenis.off("scroll", onLenisScroll);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, [isLoading, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (isLoading) return;
+
+    let rafId = 0;
+    let pointerX = -100;
+    let pointerY = -100;
+    let cursorX = -100;
+    let cursorY = -100;
+    let isLarge = false;
+
+    const onPointerMove = (event: PointerEvent) => {
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      const target = event.target instanceof Element ? event.target : null;
+      const interactive = Boolean(target?.closest("a, button"));
+      if (interactive !== isLarge) {
+        isLarge = interactive;
+        cursorRef.current?.classList.toggle("is-large", interactive);
+      }
+    };
+
+    const tick = () => {
+      const scrollTop = window.scrollY;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = Math.max(0, Math.min(1, scrollTop / maxScroll));
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleY(${ratio})`;
+      }
+
+      if (!prefersReducedMotion && cursorRef.current) {
+        cursorX += (pointerX - cursorX) * 0.2;
+        cursorY += (pointerY - cursorY) * 0.2;
+        cursorRef.current.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0)`;
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    window.addEventListener("pointermove", onPointerMove);
+    rafId = window.requestAnimationFrame(tick);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("pointermove", onPointerMove);
     };
   }, [isLoading, prefersReducedMotion]);
 
@@ -155,91 +216,77 @@ export default function App() {
       />
 
       {/* 2. Main Site Contents (Revealed after loading completes) */}
-      <AnimatePresence>
-        {(isExitingLoader || !isLoading) && (
-          <>
-            <EmblemModel />
-            <Noise
-              opacity={0.06}
-              size={1}
-              fps={24}
-              blendMode="screen"
-              contrast={0.45}
-              dust={0.1}
-              scratches={0.05}
-              flicker={0.15}
-              fixed
-              fadeOnScroll
-              zIndex={2}
+      {(isExitingLoader || !isLoading) && (
+        <>
+          <EmblemModel />
+          <Noise
+            opacity={0.06}
+            size={1}
+            fps={24}
+            blendMode="screen"
+            contrast={0.45}
+            dust={0.1}
+            scratches={0.05}
+            flicker={0.15}
+            fixed
+            fadeOnScroll
+            zIndex={2}
+          />
+          <div ref={progressRef} className="studio-progress" aria-hidden="true" />
+          <div ref={cursorRef} className="studio-cursor" aria-hidden="true" />
+          <header>
+            <StaggeredMenu
+              position="right"
+              items={navigationItems}
+              socialItems={socialItems}
+              displaySocials
+              displayItemNumbering
+              isFixed
+              closeOnClickAway
+              colors={["#3a3a3a", "#1d1d1d", "#080808"]}
+              menuButtonColor="#ffffff"
+              openMenuButtonColor="#ffffff"
+              accentColor="#d7d7d7"
+              onMenuOpen={() => setIsMenuOpen(true)}
+              onMenuClose={() => setIsMenuOpen(false)}
+              onItemSelect={handleMenuItemSelect}
             />
-            <header>
-              <StaggeredMenu
-                position="right"
-                items={navigationItems}
-                socialItems={socialItems}
-                displaySocials
-                displayItemNumbering
-                isFixed
-                closeOnClickAway
-                colors={["#3a3a3a", "#1d1d1d", "#080808"]}
-                menuButtonColor="#ffffff"
-                openMenuButtonColor="#ffffff"
-                accentColor="#d7d7d7"
-                onMenuOpen={() => setIsMenuOpen(true)}
-                onMenuClose={() => setIsMenuOpen(false)}
-                onItemSelect={handleMenuItemSelect}
-              />
-            </header>
+          </header>
 
-            <main id="main-content" className="relative z-[1]">
-              <div id="smooth-wrapper">
-                <div id="smooth-content">
-                  <motion.div
-                    initial={prefersReducedMotion
-                      ? { opacity: 0 }
-                      : {
-                          opacity: 0,
-                          scale: 1.035,
-                          y: 24,
-                          filter: "blur(14px)",
-                          clipPath: "inset(48% 0 48% round 24px)",
-                        }}
-                    animate={{
-                      opacity: 1,
-                      scale: isMenuOpen ? 0.94 : 1,
-                      y: isMenuOpen ? 24 : 0,
-                      filter: "blur(0px)",
-                      borderRadius: isMenuOpen ? "28px" : "0px",
-                      clipPath: "inset(0% 0% 0% round 0px)",
-                    }}
-                    transition={{ duration: prefersReducedMotion ? 0.2 : 1.65, ease: [0.16, 1, 0.3, 1] }}
-                    className="relative min-h-screen overflow-x-hidden shadow-2xl pointer-events-auto origin-center text-[#141414]"
-                    style={{ backgroundColor: "transparent" }}
-                  >
-                    {isMenuOpen && (
-                      <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 0.4 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.5 }}
-                        onClick={() => setIsMenuOpen(false)}
-                        className="absolute inset-0 z-50 cursor-pointer pointer-events-auto bg-[#0a0a0a]"
-                      />
-                    )}
-
+          <main id="main-content" className="relative">
+            <div id="smooth-wrapper">
+              <div id="smooth-content">
+                <div
+                  className={`relative min-h-screen overflow-x-hidden pointer-events-auto origin-center text-[#141414] transition-[transform,border-radius] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    isMenuOpen ? "scale-[0.94] translate-y-6 rounded-[28px] shadow-2xl" : ""
+                  }`}
+                  style={{ backgroundColor: "transparent" }}
+                >
+                  <div className="relative">
                     <HeroSection />
-                    <BioSection />
-                    <SkillsSection />
-                    <ProjectsSection />
-                    <ContactSection />
-                    <Footer onScrollToTop={handleScrollToTop} />
-                  </motion.div>
+                  </div>
+                  <BioSection />
+                  <SkillsSection />
+                  <ProjectsSection />
+                  <ContactSection />
+                  <Footer onScrollToTop={handleScrollToTop} />
+
+                  {isMenuOpen && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 0.4 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.5 }}
+                      onClick={() => setIsMenuOpen(false)}
+                      className="absolute inset-0 z-50 cursor-pointer pointer-events-auto bg-[#0a0a0a]"
+                    />
+                  )}
                 </div>
               </div>
-            </main>
-          </>
-        )}
-      </AnimatePresence>
+            </div>
+          </main>
+        </>
+      )}
     </div>
   );
 }
