@@ -78,7 +78,7 @@ export default function Folder({
   const isOpen = isControlled ? Boolean(open) : internalOpen;
   const scale = Math.max(0.5, size);
 
-  const visibleItems = useMemo(() => items.slice(0, 6), [items]);
+  const visibleItems = useMemo(() => items.slice(0, 8), [items]);
   const count = visibleItems.length;
 
   const setOpenState = (next: boolean) => {
@@ -114,7 +114,7 @@ export default function Folder({
   const docH = docW * 1.22;
 
   const shoulder = tabH * 0.72;
-  const tabW = Math.max(w * 0.34, Math.min(w * 0.48, (label.length * 7.5 + 32) * scale));
+  const tabW = Math.max(w * 0.34, Math.min(w * 0.58, (label.length * 7.8 + 30) * scale));
   const tabX =
     tabPosition === "left"
       ? r + 6 * scale + shoulder
@@ -250,18 +250,19 @@ export default function Folder({
         {/* Project cards inside the folder */}
         {visibleItems.map((item, index) => {
           const offsetFromMid = index - mid;
-          const restX = w / 2 - docW / 2 + offsetFromMid * 10 * scale;
-          const restY = frontTop + 8 * scale - (count - 1 - index) * 3 * scale;
-          const restRotate = offsetFromMid * 2.8;
+          const restSpread = count > 5 ? 7 : 10;
+          const restX = w / 2 - docW / 2 + offsetFromMid * restSpread * scale;
+          const restY = frontTop + 8 * scale - (count - 1 - index) * 2.5 * scale;
+          const restRotate = offsetFromMid * (count > 5 ? 2.2 : 2.8);
 
           const peekY = restY - 24 * scale - (hoveredCard === index ? 10 * scale : 0);
-          const peekX = restX + offsetFromMid * 6 * scale;
-          const peekRotate = offsetFromMid * 4.5;
+          const peekX = restX + offsetFromMid * 5 * scale;
+          const peekRotate = offsetFromMid * 4;
 
-          const spreadGap = Math.min(docW * 0.72, (w * 1.95) / Math.max(1, count));
+          const spreadGap = Math.min(docW * 0.62, (w * 1.5) / Math.max(1, count));
           const openX = w / 2 - docW / 2 + offsetFromMid * spreadGap;
-          const openY = tabH - docH * 0.48 - Math.abs(offsetFromMid) * 4 * scale;
-          const openRotate = offsetFromMid * 5.2;
+          const openY = tabH - docH * 0.5 - Math.abs(offsetFromMid) * 3.5 * scale;
+          const openRotate = offsetFromMid * (count > 5 ? 3.8 : 5.2);
 
           const isCardHovered = hoveredCard === index;
           const targetX = isOpen ? openX : hovered ? peekX : restX;

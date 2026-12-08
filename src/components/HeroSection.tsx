@@ -28,7 +28,7 @@ export default function HeroSection() {
   return (
     <section
       id="hero"
-      className="agency-section agency-hero relative flex h-screen min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-transparent px-[clamp(20px,4vw,56px)] pb-[clamp(16px,3vh,36px)] mix-blend-difference"
+      className="agency-section agency-hero relative flex min-h-[100svh] w-full flex-col justify-end bg-transparent px-[clamp(20px,4vw,56px)] pb-[clamp(16px,3vh,36px)]"
       aria-label="Dibyajyoti Rabha — 3D chrome emblem"
     >
       <div className="pointer-events-none relative w-full">
@@ -44,7 +44,7 @@ export default function HeroSection() {
         <h1
           ref={titleRef}
           aria-label={HERO_NAME}
-          className="m-0 font-[family-name:var(--font-grotesk)] text-[clamp(36px,10.4vw,190px)] font-bold leading-[0.88] tracking-[-0.055em] whitespace-nowrap text-white max-[760px]:text-[11vw]"
+          className="m-0 font-[family-name:var(--font-grotesk)] text-[clamp(42px,10.6vw,190px)] font-bold leading-[0.88] tracking-[-0.055em] whitespace-nowrap text-white mix-blend-difference max-[760px]:text-[11.2vw]"
         >
           <span className="sr-only">{HERO_NAME}</span>
           <span aria-hidden="true">

@@ -254,10 +254,8 @@ export default function EmblemModel() {
           scrollTrigger: {
             trigger: hero,
             start: "top top",
-            end: "+=100%",
+            end: "bottom top",
             scrub: 0.7,
-            pin: true,
-            pinSpacing: true,
           },
         });
       });
