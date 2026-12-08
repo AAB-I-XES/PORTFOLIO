@@ -4,6 +4,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import LoadingScreen from "./components/LoadingScreen";
 import StaggeredMenu, { type StaggeredMenuItem } from "./components/StaggeredMenu";
+import EmblemModel from "./components/EmblemModel";
+import Noise from "./components/Noise";
 import HeroSection from "./components/HeroSection";
 import BioSection from "./components/BioSection";
 import SkillsSection from "./components/SkillsSection";
@@ -156,6 +158,20 @@ export default function App() {
       <AnimatePresence>
         {(isExitingLoader || !isLoading) && (
           <>
+            <EmblemModel />
+            <Noise
+              opacity={0.06}
+              size={1}
+              fps={24}
+              blendMode="screen"
+              contrast={0.45}
+              dust={0.1}
+              scratches={0.05}
+              flicker={0.15}
+              fixed
+              fadeOnScroll
+              zIndex={2}
+            />
             <header>
               <StaggeredMenu
                 position="right"
@@ -175,7 +191,7 @@ export default function App() {
               />
             </header>
 
-            <main id="main-content">
+            <main id="main-content" className="relative z-[1]">
               <div id="smooth-wrapper">
                 <div id="smooth-content">
                   <motion.div
@@ -198,7 +214,7 @@ export default function App() {
                     }}
                     transition={{ duration: prefersReducedMotion ? 0.2 : 1.65, ease: [0.16, 1, 0.3, 1] }}
                     className="relative min-h-screen overflow-x-hidden shadow-2xl pointer-events-auto origin-center text-[#141414]"
-                    style={{ backgroundColor: "#080808" }}
+                    style={{ backgroundColor: "transparent" }}
                   >
                     {isMenuOpen && (
                       <motion.div

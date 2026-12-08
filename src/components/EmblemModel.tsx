@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollSmoother } from "gsap/ScrollSmoother";
 import * as THREE from "three";
 import emblemData from "./emblem-data.json";
 
@@ -11,13 +12,13 @@ export default function EmblemModel() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#000000");
 
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
     const environmentCanvas = document.createElement("canvas");
@@ -89,6 +90,7 @@ export default function EmblemModel() {
       envMapIntensity: 1.5,
       clearcoat: 0.35,
       clearcoatRoughness: 0.15,
+      transparent: true,
     });
     const emblem = new THREE.Group();
     emblem.position.y = -1.5;
@@ -119,14 +121,27 @@ export default function EmblemModel() {
     let sway = true;
     let time = 0;
     let dragging = false;
+    let dragPointerId: number | null = null;
     let lastX = 0;
     let lastY = 0;
+    let pointerX = 0;
+    let pointerY = 0;
     let frame = 0;
     const scrollPose = { scale: 1, rotationX: 0, rotationY: 0, lift: 0 };
-    const hero = canvas.closest<HTMLElement>("#hero");
+    const pagePose = {
+      x: 0,
+      y: 0,
+      scale: 1,
+      rotationX: 0,
+      rotationY: 0,
+      rotationZ: 0,
+      opacity: 1,
+    };
+    const hero = document.getElementById("hero");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let scrollAnimation: gsap.core.Tween | null = null;
 
-    if (hero && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (hero && !reduceMotion) {
       gsap.registerPlugin(ScrollTrigger);
       scrollAnimation = gsap.to(scrollPose, {
         scale: 0.42,
@@ -154,16 +169,23 @@ export default function EmblemModel() {
     };
 
     const onPointerDown = (event: PointerEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest("a, button, input, textarea, select, [role='button'], .noise, .spotlight-card")) return;
+      if (dragging) return;
       dragging = true;
+      dragPointerId = event.pointerId;
       lastX = event.clientX;
       lastY = event.clientY;
-      canvas.setPointerCapture(event.pointerId);
     };
-    const onPointerUp = () => {
+    const onPointerUp = (event: PointerEvent) => {
+      if (event.pointerId !== dragPointerId) return;
       dragging = false;
+      dragPointerId = null;
     };
     const onPointerMove = (event: PointerEvent) => {
-      if (!dragging) return;
+      pointerX = event.clientX / Math.max(1, window.innerWidth) - 0.5;
+      pointerY = event.clientY / Math.max(1, window.innerHeight) - 0.5;
+      if (!dragging || event.pointerId !== dragPointerId) return;
       rotationY += (event.clientX - lastX) * 0.008;
       rotationX = THREE.MathUtils.clamp(rotationX + (event.clientY - lastY) * 0.008, -1.4, 1.4);
       lastX = event.clientX;
@@ -171,33 +193,97 @@ export default function EmblemModel() {
       sway = false;
     };
     const onWheel = (event: WheelEvent) => {
-      if (!event.ctrlKey) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (!event.ctrlKey || target?.closest("a, button, input, textarea, select")) return;
       event.preventDefault();
       distance = THREE.MathUtils.clamp(distance + event.deltaY * 0.01, 7, 30);
     };
+    const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
+    const ease = (value: number) => value * value * (3 - 2 * value);
+    const clamp01 = (value: number) => THREE.MathUtils.clamp(value, 0, 1);
+    const updatePagePose = () => {
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+      const scrollY = ScrollSmoother.get()?.scrollTop() ?? window.scrollY;
+      const progress = clamp01(
+        scrollY / Math.max(1, document.documentElement.scrollHeight - viewportHeight),
+      );
+      const heroProgress = clamp01(scrollY / (viewportHeight * 0.9));
+      const wide = camera.aspect > 1;
+      const visibleHeight = 2 * distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const visibleWidth = visibleHeight * camera.aspect;
+      const aboutTop = document.getElementById("bio")?.getBoundingClientRect().top ?? viewportHeight;
+      const workTop = document.getElementById("projects")?.getBoundingClientRect().top ?? viewportHeight * 2;
+      const aboutProgress = ease(clamp01((viewportHeight * 0.85 - aboutTop) / (viewportHeight * 0.6)));
+      const workProgress = ease(clamp01((viewportHeight * 0.85 - workTop) / (viewportHeight * 0.45)));
+      const sectionProgress = aboutProgress * (1 - workProgress);
+
+      if (reduceMotion) {
+        pagePose.x = 0;
+        pagePose.y = 0;
+        pagePose.scale = 1;
+        pagePose.rotationX = 0;
+        pagePose.rotationY = 0;
+        pagePose.rotationZ = 0;
+        pagePose.opacity = 1;
+        return;
+      }
+
+      const targetX = wide
+        ? mix(visibleWidth * (0.18 - 0.04 * heroProgress), visibleWidth * 0.1, sectionProgress) -
+          visibleWidth * 0.18
+        : 0;
+      const targetY = wide
+        ? 0
+        : mix(visibleHeight * (0.2 - 0.12 * heroProgress), visibleHeight * 0.27, sectionProgress) -
+          visibleHeight * 0.2;
+      const targets = {
+        x: targetX,
+        y: targetY,
+        scale: mix(1, wide ? 0.5 : 0.6, sectionProgress),
+        rotationX: Math.sin(progress * Math.PI * 2) * 0.25 + pointerY * 0.3,
+        rotationY: progress * Math.PI * 1.6 + pointerX * 0.5,
+        rotationZ: heroProgress * 0.1,
+        opacity: Math.min(1, 1 - heroProgress * 0.62 + sectionProgress * 0.4),
+      };
+      const smoothing = 0.07;
+      pagePose.x += (targets.x - pagePose.x) * smoothing;
+      pagePose.y += (targets.y - pagePose.y) * smoothing;
+      pagePose.scale += (targets.scale - pagePose.scale) * smoothing;
+      pagePose.rotationX += (targets.rotationX - pagePose.rotationX) * smoothing;
+      pagePose.rotationY += (targets.rotationY - pagePose.rotationY) * smoothing;
+      pagePose.rotationZ += (targets.rotationZ - pagePose.rotationZ) * smoothing;
+      pagePose.opacity += (targets.opacity - pagePose.opacity) * smoothing;
+    };
     const animate = () => {
       time += 0.01;
+      updatePagePose();
+      const scrollY = ScrollSmoother.get()?.scrollTop() ?? window.scrollY;
+      const heroEnd = scrollAnimation?.scrollTrigger?.end ?? window.innerHeight;
+      const introRelease = ease(clamp01((scrollY - heroEnd) / (window.innerHeight * 0.5)));
+      const introScale = mix(scrollPose.scale, 1, introRelease);
       emblem.rotation.set(
-        rotationX + scrollPose.rotationX + (sway ? Math.sin(time * 0.7) * 0.12 : 0),
-        rotationY + scrollPose.rotationY + (sway ? Math.sin(time) * 0.45 : 0),
-        0,
+        rotationX + scrollPose.rotationX + pagePose.rotationX + (sway ? Math.sin(time * 0.7) * 0.12 : 0),
+        rotationY + scrollPose.rotationY + pagePose.rotationY + (sway ? Math.sin(time) * 0.45 : 0),
+        pagePose.rotationZ,
       );
-      emblem.scale.setScalar(scrollPose.scale);
-      emblem.position.y = -1.5 + scrollPose.lift;
+      emblem.scale.setScalar(introScale * pagePose.scale);
+      emblem.position.set(pagePose.x, -1.5 + scrollPose.lift + pagePose.y, 0);
+      material.opacity = pagePose.opacity;
       camera.position.set(0, 0, distance);
       camera.lookAt(0, 0, 0);
       renderer.render(scene, camera);
       frame = window.requestAnimationFrame(animate);
     };
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) sway = false;
+    if (reduceMotion) sway = false;
     resize();
     window.addEventListener("resize", resize);
-    canvas.addEventListener("pointerdown", onPointerDown);
-    canvas.addEventListener("pointerup", onPointerUp);
-    canvas.addEventListener("pointercancel", onPointerUp);
-    canvas.addEventListener("pointermove", onPointerMove);
-    canvas.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("wheel", onWheel, { passive: false });
     frame = window.requestAnimationFrame(animate);
 
     return () => {
@@ -205,11 +291,11 @@ export default function EmblemModel() {
       scrollAnimation?.scrollTrigger?.kill();
       scrollAnimation?.kill();
       window.removeEventListener("resize", resize);
-      canvas.removeEventListener("pointerdown", onPointerDown);
-      canvas.removeEventListener("pointerup", onPointerUp);
-      canvas.removeEventListener("pointercancel", onPointerUp);
-      canvas.removeEventListener("pointermove", onPointerMove);
-      canvas.removeEventListener("wheel", onWheel);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("wheel", onWheel);
       emblem.children.forEach((child) => {
         if (child instanceof THREE.Mesh) child.geometry.dispose();
       });
@@ -220,5 +306,11 @@ export default function EmblemModel() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="block h-full w-full touch-none cursor-grab active:cursor-grabbing" aria-label="Interactive 3D chrome oval emblem" />;
+  return (
+    <canvas
+      ref={canvasRef}
+      className="pointer-events-none fixed inset-0 z-0 block h-full w-full"
+      aria-label="Interactive 3D chrome oval emblem"
+    />
+  );
 }
