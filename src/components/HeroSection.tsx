@@ -1,30 +1,8 @@
-import { useLayoutEffect, useRef } from "react";
-import { gsap } from "gsap";
+import WarpText from "./WarpText";
 
-const HERO_NAME = "Dibyajyoti Rabha";
+const HERO_NAME = "DIBYAJYOTI RABHA";
 
 export default function HeroSection() {
-  const titleRef = useRef<HTMLHeadingElement>(null);
-
-  useLayoutEffect(() => {
-    const title = titleRef.current;
-    if (!title) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const chars = title.querySelectorAll<HTMLElement>(".hero-char-inner");
-    const ctx = gsap.context(() => {
-      gsap.from(chars, {
-        yPercent: 110,
-        duration: 1.1,
-        stagger: 0.035,
-        ease: "power4.out",
-        delay: 0.35,
-      });
-    }, title);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
     <section
       id="hero"
@@ -32,7 +10,7 @@ export default function HeroSection() {
       aria-label="Dibyajyoti Rabha — 3D chrome emblem"
     >
       <div className="pointer-events-none relative w-full">
-        <div className="mb-[clamp(8px,2vh,22px)] flex items-end justify-between font-[family-name:var(--font-grotesk)] text-[15px] leading-[1.4] text-[#8b95a3] sm:text-[17px]">
+        <div className="mb-[clamp(6px,1.5vh,18px)] flex items-end justify-between font-[family-name:var(--font-grotesk)] text-[15px] leading-[1.4] text-[#8b95a3] sm:text-[17px]">
           <span>
             Creative developer
             <br />
@@ -41,27 +19,33 @@ export default function HeroSection() {
           <span>Scroll</span>
         </div>
 
-        <h1
-          ref={titleRef}
-          aria-label={HERO_NAME}
-          className="m-0 font-[family-name:var(--font-hero)] text-[clamp(28px,8.6vw,156px)] font-extrabold leading-[0.88] tracking-[-0.04em] whitespace-nowrap uppercase text-white mix-blend-difference max-[760px]:text-[9vw]"
-        >
-          <span className="sr-only">{HERO_NAME}</span>
-          <span aria-hidden="true">
-            {Array.from(HERO_NAME).map((char, index) =>
-              char === " " ? (
-                " "
-              ) : (
-                <span
-                  key={`${char}-${index}`}
-                  className="inline-block overflow-hidden pb-[0.06em] align-top"
-                >
-                  <span className="hero-char-inner inline-block">{char}</span>
-                </span>
-              ),
-            )}
-          </span>
-        </h1>
+        <h1 className="sr-only">{HERO_NAME}</h1>
+
+        <WarpText
+          text={HERO_NAME}
+          warpStrength={0.075}
+          warpScale={1.7}
+          speed={0.55}
+          lens="bulge"
+          pointerInfluence={0.42}
+          pointerStrength={0.38}
+          refraction={0.018}
+          chromatic={0.35}
+          idleDrift={0.2}
+          ripple
+          clickRipple
+          intro
+          fontFamily='"adelphi-pe-variable", "Familjen Grotesk", sans-serif'
+          fontVariationSettings='"slnt" -5, "opsz" 18, "wght" 800'
+          fontWeight={800}
+          fontSize="clamp(28px, 8.6vw, 156px)"
+          letterSpacing="-0.04em"
+          lineHeight={0.9}
+          color="#ffffff"
+          align="left"
+          uppercase
+          className="pointer-events-auto h-[clamp(76px,11.5vw,184px)] w-full mix-blend-difference"
+        />
       </div>
     </section>
   );

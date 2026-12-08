@@ -271,7 +271,7 @@ export default function EmblemModel() {
 
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest("a, button, input, textarea, select, [role='button'], .noise, .spotlight-card")) return;
+      if (target?.closest("a, button, input, textarea, select, [role='button'], .noise, .spotlight-card, .lanyard, .lanyard-canvas, .warp-text")) return;
       if (dragging) return;
       dragging = true;
       dragPointerId = event.pointerId;
