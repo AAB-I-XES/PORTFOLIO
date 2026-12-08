@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-display: "gunter", "Times New Roman", ui-serif, Georgia, serif;
-  --font-grotesk: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --font-adobe-grotesk: "zeplin-vf", "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --font-adobe-display: "am-tobruk", "zeplin-vf", "Familjen Grotesk", sans-serif;
-  --font-hero: "am-tobruk", sans-serif;
-  --font-hero-label: "am-tobruk", sans-serif;
+  --font-sans: "adelphi-pe-variable", "Familjen Grotesk", sans-serif;
+  --font-serif: "adelphi-pe-variable", "Familjen Grotesk", sans-serif;
+  --font-mono: "adelphi-pe-variable", "Familjen Grotesk", sans-serif;
+  --font-display: "adelphi-pe-variable", "Familjen Grotesk", sans-serif;
+  --font-grotesk: "adelphi-pe-variable", "Familjen Grotesk", sans-serif;
+  --font-adobe-grotesk: "adelphi-pe-variable", "Familjen Grotesk", sans-serif;
+  --font-adobe-display: "adelphi-pe-variable", "Familjen Grotesk", sans-serif;
+  --font-hero: "adelphi-pe-variable", "Familjen Grotesk", sans-serif;
+  --font-hero-label: "adelphi-pe-variable", "Familjen Grotesk", sans-serif;
   
   --color-beige-soft: #ededed;
   --color-beige-dark: #d4d4d4;
@@ -18,11 +18,41 @@
   --color-brand-black: #141414;
 }
 
-/* Hide the scrollbar while preserving scroll behavior */
-html,
-body {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+@layer base {
+  html,
+  body {
+    font-family: "adelphi-pe-variable", "Familjen Grotesk", sans-serif;
+    font-variation-settings: "slnt" -5, "opsz" 18, "wght" 800;
+    font-weight: 800;
+    text-transform: uppercase;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  button,
+  input,
+  textarea,
+  select,
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  a,
+  span,
+  li,
+  b,
+  small {
+    font-family: inherit;
+    font-variation-settings: "slnt" -5, "opsz" 18, "wght" 800;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    text-transform: uppercase;
+  }
 }
 
 ::-webkit-scrollbar {

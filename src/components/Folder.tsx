@@ -114,7 +114,7 @@ export default function Folder({
   const docH = docW * 1.22;
 
   const shoulder = tabH * 0.72;
-  const tabW = Math.max(w * 0.34, Math.min(w * 0.58, (label.length * 7.8 + 30) * scale));
+  const tabW = Math.max(w * 0.36, Math.min(w * 0.64, (label.length * 8.8 + 34) * scale));
   const tabX =
     tabPosition === "left"
       ? r + 6 * scale + shoulder

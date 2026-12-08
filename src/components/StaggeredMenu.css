@@ -49,9 +49,10 @@
   color: #f1f3f6;
   cursor: pointer;
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-variation-settings: "slnt" -5, "opsz" 18, "wght" 800;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
 }
@@ -163,8 +164,9 @@
   padding-right: 2em;
   color: #f4f4f4;
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 5vw, 3.5rem);
-  font-weight: 500;
+  font-variation-settings: "slnt" -5, "opsz" 18, "wght" 800;
+  font-size: clamp(2.2rem, 4.6vw, 3.3rem);
+  font-weight: 800;
   line-height: 1.08;
   text-decoration: none;
   text-transform: uppercase;
@@ -226,7 +228,7 @@
   padding: 0 12px;
   color: inherit;
   font-size: inherit;
-  font-weight: 500;
+  font-weight: 800;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;

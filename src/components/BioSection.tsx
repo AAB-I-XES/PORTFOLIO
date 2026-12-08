@@ -48,7 +48,7 @@ export default function BioSection() {
       className="agency-section relative h-[260vh] w-full px-[clamp(20px,4vw,56px)] text-[#f1f3f6]"
     >
       <div className="sticky top-0 flex h-screen min-h-[100svh] items-center">
-        <p className="m-0 max-w-[17em] font-[family-name:var(--font-grotesk)] text-[clamp(26px,3.7vw,58px)] font-medium leading-[1.08] tracking-[-0.03em] text-[#f1f3f6] drop-shadow-[0_2px_20px_rgba(0,0,0,0.85)]">
+        <p className="m-0 max-w-[21em] font-[family-name:var(--font-grotesk)] text-[clamp(20px,2.9vw,46px)] font-extrabold leading-[1.08] tracking-[-0.025em] uppercase text-[#f1f3f6] drop-shadow-[0_2px_20px_rgba(0,0,0,0.85)]">
           {words.map((word, index) => (
             <span key={`${word}-${index}`}>
               <span

@@ -577,7 +577,7 @@ export default function ProjectsSection() {
                         onClick={() => setExpandedId(isExpanded ? null : project.id)}
                         className="flex w-full cursor-pointer items-baseline justify-between gap-6 py-[clamp(14px,2.4vw,30px)] text-left transition-[padding,opacity] duration-[450ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/rows:opacity-35 hover:!pl-[clamp(10px,2vw,28px)] hover:!opacity-100 focus-visible:outline-none"
                       >
-                        <b className="text-[clamp(30px,6.2vw,98px)] font-bold leading-none tracking-[-0.045em] text-[#f1f3f6]">
+                        <b className="text-[clamp(24px,5.2vw,84px)] font-extrabold leading-none tracking-[-0.04em] uppercase text-[#f1f3f6]">
                           {project.title}
                         </b>
                         <span className="max-w-[28ch] text-right text-[15px] leading-[1.45] text-[#8b95a3] max-[760px]:hidden">

@@ -44,7 +44,7 @@ export default function HeroSection() {
         <h1
           ref={titleRef}
           aria-label={HERO_NAME}
-          className="m-0 font-[family-name:var(--font-grotesk)] text-[clamp(42px,10.6vw,190px)] font-bold leading-[0.88] tracking-[-0.055em] whitespace-nowrap text-white mix-blend-difference max-[760px]:text-[11.2vw]"
+          className="m-0 font-[family-name:var(--font-hero)] text-[clamp(28px,8.6vw,156px)] font-extrabold leading-[0.88] tracking-[-0.04em] whitespace-nowrap uppercase text-white mix-blend-difference max-[760px]:text-[9vw]"
         >
           <span className="sr-only">{HERO_NAME}</span>
           <span aria-hidden="true">

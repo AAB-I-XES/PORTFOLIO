@@ -123,7 +123,7 @@ export default function ContactSection() {
         <p className="mb-4 text-[15px] font-medium text-[#8b95a3]">Direct mail</p>
         <a
           href={`mailto:${CONTACT_EMAIL}`}
-          className="inline-block max-w-full break-all text-[clamp(24px,5.6vw,96px)] font-bold leading-none tracking-[-0.05em] text-white mix-blend-difference transition-opacity hover:opacity-80"
+          className="inline-block max-w-full break-all text-[clamp(20px,4.5vw,76px)] font-extrabold leading-none tracking-[-0.04em] uppercase text-white mix-blend-difference transition-opacity hover:opacity-80"
         >
           {CONTACT_EMAIL}
         </a>
