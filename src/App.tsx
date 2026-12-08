@@ -3,6 +3,7 @@ import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import LoadingScreen from "./components/LoadingScreen";
+import BrandLogo from "./components/BrandLogo";
 import StaggeredMenu, { type StaggeredMenuItem } from "./components/StaggeredMenu";
 import EmblemModel from "./components/EmblemModel";
 import Noise from "./components/Noise";
@@ -235,6 +236,11 @@ export default function App() {
           <div ref={progressRef} className="studio-progress" aria-hidden="true" />
           <div ref={cursorRef} className="studio-cursor" aria-hidden="true" />
           <header>
+            <div className="pointer-events-none fixed top-0 left-0 z-[105] px-[clamp(20px,4vw,56px)] pt-[clamp(20px,4vw,36px)] max-[720px]:p-[20px]">
+              <div className="pointer-events-auto">
+                <BrandLogo onClick={handleScrollToTop} />
+              </div>
+            </div>
             <StaggeredMenu
               position="right"
               items={navigationItems}
