@@ -54,7 +54,6 @@ function drawCardBase(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
 
-  // Subtle technical dot field
   ctx.fillStyle = "rgba(241, 243, 246, 0.06)";
   for (let y = 240; y < CARD_H - 120; y += 36) {
     for (let x = 84; x <= CARD_W - 84; x += 36) {
@@ -62,7 +61,6 @@ function drawCardBase(ctx: CanvasRenderingContext2D) {
     }
   }
 
-  // Hairline inner frame below slot cutout
   ctx.strokeStyle = "rgba(241, 243, 246, 0.14)";
   ctx.lineWidth = 2;
   ctx.strokeRect(56, 200, CARD_W - 112, CARD_H - 256);
@@ -81,7 +79,6 @@ function createFrontTexture(fontLoaded: boolean): string {
 
   drawCardBase(ctx);
 
-  // Header metadata
   ctx.fillStyle = "#8b95a3";
   ctx.font = `800 26px ${fontFamily}`;
   ctx.textBaseline = "middle";
@@ -90,7 +87,6 @@ function createFrontTexture(fontLoaded: boolean): string {
   ctx.textAlign = "right";
   ctx.fillText("GUWAHATI, IN", CARD_W - 92, 256);
 
-  // Horizontal hairline under header
   ctx.strokeStyle = "rgba(241, 243, 246, 0.14)";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -98,29 +94,24 @@ function createFrontTexture(fontLoaded: boolean): string {
   ctx.lineTo(CARD_W - 92, 302);
   ctx.stroke();
 
-  // Center emblem
   traceEmblemOnCanvas(ctx, CARD_W / 2, 600, 74);
 
-  // Middle divider
   ctx.strokeStyle = "rgba(241, 243, 246, 0.16)";
   ctx.beginPath();
   ctx.moveTo(92, 900);
   ctx.lineTo(CARD_W - 92, 900);
   ctx.stroke();
 
-  // Holder name
   ctx.textAlign = "left";
   ctx.fillStyle = "#f1f3f6";
   ctx.font = `800 104px ${fontFamily}`;
   ctx.fillText("DIBYAJYOTI", 92, 1008);
   ctx.fillText("RABHA", 92, 1114);
 
-  // Role subtitle
   ctx.fillStyle = "#9aa4b2";
   ctx.font = `800 30px ${fontFamily}`;
   ctx.fillText("CREATIVE DEVELOPER & ILLUSTRATOR", 92, 1206);
 
-  // Footer micro bar
   ctx.strokeStyle = "rgba(241, 243, 246, 0.14)";
   ctx.beginPath();
   ctx.moveTo(92, 1272);
@@ -191,7 +182,6 @@ function createBackTexture(fontLoaded: boolean): string {
     ctx.stroke();
   });
 
-  // Verification bars & small emblem at bottom
   traceEmblemOnCanvas(ctx, 180, 1200, 21);
 
   ctx.fillStyle = "#cfd6e0";
@@ -226,12 +216,10 @@ function createStrapTexture(fontLoaded: boolean): string {
   ctx.fillStyle = "#111318";
   ctx.fillRect(0, 0, w, h);
 
-  // Woven edge trim lines
   ctx.fillStyle = "rgba(241, 243, 246, 0.18)";
   ctx.fillRect(0, 10, w, 2);
   ctx.fillRect(0, h - 12, w, 2);
 
-  // Subtle woven brand lettering
   ctx.fillStyle = "rgba(241, 243, 246, 0.72)";
   ctx.font = `800 32px ${fontFamily}`;
   ctx.textBaseline = "middle";
