@@ -272,7 +272,7 @@ export default function ProjectsSection() {
   return (
     <section
       id="projects"
-      className="relative isolate w-full overflow-hidden border-t border-white/10 bg-[#0b0d10] pt-24 pb-0 text-[#f3f3ee] md:pt-28"
+      className="agency-section relative isolate w-full overflow-hidden border-t border-white/10 bg-[#0b0d10] pt-24 pb-0 text-[#f3f3ee] md:pt-28"
     >
       <div className="pointer-events-none absolute -right-44 top-0 h-[34rem] w-[34rem] rounded-full bg-white/[0.045] blur-[140px]" />
       <div className="relative mx-auto mb-10 flex w-full max-w-7xl flex-col justify-between gap-8 border-b border-white/10 px-6 pb-8 md:flex-row md:items-end md:px-12">

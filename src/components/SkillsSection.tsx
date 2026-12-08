@@ -38,7 +38,7 @@ export default function SkillsSection() {
   return (
     <section
       id="skills"
-      className="relative isolate w-full overflow-hidden border-t border-white/10 bg-[#101318] px-6 py-28 text-[#f3f3ee] md:px-12 md:py-32"
+      className="agency-section relative isolate w-full overflow-hidden border-t border-white/10 bg-[#101318] px-6 py-28 text-[#f3f3ee] md:px-12 md:py-32"
     >
       <div className="pointer-events-none absolute -left-48 top-1/3 h-[30rem] w-[30rem] rounded-full bg-white/[0.055] blur-[130px]" />
       <div className="mx-auto mb-16 flex w-full max-w-7xl items-end justify-between border-b border-white/10 pb-6">

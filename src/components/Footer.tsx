@@ -14,7 +14,7 @@ const SOCIAL_LINKS = [
 
 export default function Footer({ onScrollToTop }: FooterProps) {
   return (
-    <footer className="relative w-full overflow-hidden border-t border-white/10 bg-[#08090b] px-6 py-16 text-[#f3f3ee] md:px-12 md:py-20">
+    <footer className="agency-section relative w-full overflow-hidden border-t border-white/10 bg-[#08090b] px-6 py-16 text-[#f3f3ee] md:px-12 md:py-20">
       <TerminalSectionBackground />
       <div className="pointer-events-none absolute -right-36 -top-48 h-96 w-96 rounded-full bg-white/[0.045] blur-[120px]" />
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-16">

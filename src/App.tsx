@@ -11,7 +11,6 @@ import ProjectsSection from "./components/ProjectsSection";
 import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import Beams from "./components/Beams";
 import aboutMenuImage from "../assets/pic3.jpg";
 import skillsMenuImage from "../assets/Firefly_Gemini Flash_remove the person statue here 336738.png";
 import projectsMenuImage from "../assets/bg-im2.png";
@@ -36,7 +35,6 @@ export default function App() {
   const smootherRef = useRef<ScrollSmoother | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isExitingLoader, setIsExitingLoader] = useState(false);
-  const [isBeamTransitionActive, setIsBeamTransitionActive] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   // Scroll to targeted element with custom smooth offset handling
@@ -53,10 +51,6 @@ export default function App() {
   const handleMenuItemSelect = (item: StaggeredMenuItem) => {
     handleScrollToSection(item.link.replace(/^#/, ""));
   };
-  const handleScrollToNext = () => {
-    handleScrollToSection("bio");
-  };
-
   // Scroll back to the very top (Hero)
   const handleScrollToTop = () => {
     handleScrollToSection("hero");
@@ -150,58 +144,13 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip select-none bg-[#ededed]">
+    <div className="relative min-h-screen overflow-x-clip select-none bg-black">
 
       {/* 1. Loading Preloader Screen */}
       <LoadingScreen 
         onComplete={() => setIsLoading(false)} 
-        onExitStart={() => {
-          setIsExitingLoader(true);
-          setIsBeamTransitionActive(!prefersReducedMotion);
-        }}
+        onExitStart={() => setIsExitingLoader(true)}
       />
-
-      <AnimatePresence>
-        {isBeamTransitionActive && (
-          <motion.div
-            initial={{
-              clipPath: "circle(0% at 50% 50%)",
-              opacity: 0,
-              filter: "blur(12px)",
-            }}
-            animate={{
-              clipPath: [
-                "circle(0% at 50% 50%)",
-                "circle(85% at 50% 50%)",
-                "circle(150% at 50% 50%)",
-              ],
-              opacity: [0, 0.9, 0],
-              filter: ["blur(12px)", "blur(0px)", "blur(8px)"],
-            }}
-            transition={{
-              duration: 1.8,
-              times: [0, 0.32, 1],
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            onAnimationComplete={() => setIsBeamTransitionActive(false)}
-            className="pointer-events-none fixed inset-0 z-[145]"
-            aria-hidden="true"
-          >
-            <Beams
-              beamWidth={3.5}
-              beamHeight={18}
-              beamNumber={8}
-              lightColor="#ffffff"
-              beamColor="#141414"
-              backgroundColor={null}
-              speed={2}
-              noiseIntensity={1.5}
-              scale={0.18}
-              rotation={18}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* 2. Main Site Contents (Revealed after loading completes) */}
       <AnimatePresence>
@@ -249,7 +198,7 @@ export default function App() {
                     }}
                     transition={{ duration: prefersReducedMotion ? 0.2 : 1.65, ease: [0.16, 1, 0.3, 1] }}
                     className="relative min-h-screen overflow-x-hidden shadow-2xl pointer-events-auto origin-center text-[#141414]"
-                    style={{ backgroundColor: "#ededed" }}
+                    style={{ backgroundColor: "#080808" }}
                   >
                     {isMenuOpen && (
                       <motion.div
@@ -262,10 +211,7 @@ export default function App() {
                       />
                     )}
 
-                    <HeroSection
-                      onScrollToNext={handleScrollToNext}
-                      onScrollToContact={() => handleScrollToSection("contact")}
-                    />
+                    <HeroSection />
                     <BioSection />
                     <SkillsSection />
                     <ProjectsSection />

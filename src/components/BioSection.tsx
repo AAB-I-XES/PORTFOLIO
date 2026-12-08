@@ -73,7 +73,7 @@ export default function BioSection() {
     <section
       id="bio"
       ref={containerRef}
-      className="relative isolate flex min-h-screen w-full flex-col justify-center overflow-hidden border-t border-white/10 bg-[#0b0d10] px-6 py-28 text-[#f3f3ee] md:px-12 md:py-32"
+      className="agency-section relative isolate flex min-h-screen w-full flex-col justify-center overflow-hidden border-t border-white/10 bg-[#0b0d10] px-6 py-28 text-[#f3f3ee] md:px-12 md:py-32"
     >
       <div className="pointer-events-none absolute -right-40 top-12 h-96 w-96 rounded-full bg-white/[0.06] blur-[120px]" />
       <div className="mx-auto mb-16 flex w-full max-w-7xl items-center justify-between border-b border-white/10 pb-6">
