@@ -6,6 +6,8 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-display: "gunter", "Times New Roman", ui-serif, Georgia, serif;
   --font-grotesk: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-adobe-grotesk: "zeplin-vf", "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-adobe-display: "am-tobruk", "zeplin-vf", "Familjen Grotesk", sans-serif;
   --font-hero: "am-tobruk", sans-serif;
   --font-hero-label: "am-tobruk", sans-serif;
   
@@ -55,14 +57,6 @@ html {
 
 .agency-section {
   background-color: transparent !important;
-}
-
-.agency-section h2 {
-  font-family: var(--font-sans);
-  font-size: clamp(2.8rem, 7vw, 6.5rem);
-  font-weight: 400;
-  letter-spacing: -0.07em;
-  line-height: 0.94;
 }
 
 /* Custom Hand-Drawn Sketch Grid or Background Dots - with pink dot variant */

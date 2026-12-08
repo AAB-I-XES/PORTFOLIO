@@ -1,43 +1,48 @@
 import { SKILLS_CATEGORIES } from "../data";
-import ScrollFloat from "./ScrollFloat";
 
 export default function SkillsSection() {
   return (
     <section
       id="skills"
-      className="agency-section relative isolate w-full overflow-hidden border-t border-white/10 bg-[#101318] px-6 py-28 text-[#f3f3ee] md:px-12 md:py-32"
+      aria-label="Capabilities and skills"
+      className="agency-section relative w-full px-[clamp(20px,4vw,56px)] py-[12vh] font-[family-name:var(--font-grotesk)] text-[#f1f3f6]"
     >
-      <header className="relative mx-auto mb-16 flex w-full max-w-7xl items-end justify-between border-b border-white/15 pb-6">
-        <div>
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-white">
-            03 / Capabilities
-          </span>
-          <ScrollFloat containerClassName="mt-4 max-w-2xl font-display text-4xl tracking-tight sm:text-5xl">
-            A toolkit for ideas that move.
-          </ScrollFloat>
-        </div>
-        <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-white/35 md:block">
-          Skills &amp; practice
-        </span>
+      <header className="mb-10 flex flex-wrap items-baseline justify-between gap-4 border-b border-[#f1f3f6]/12 pb-5">
+        <h2 className="m-0 text-[15px] font-medium text-[#8b95a3]">Capabilities</h2>
+        <span className="text-[14px] text-[#8b95a3]">Engineering, interfaces &amp; illustration</span>
       </header>
 
-      <div className="mx-auto grid w-full max-w-7xl gap-x-14 gap-y-16 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-y-16 lg:grid-cols-3 lg:gap-x-12">
         {SKILLS_CATEGORIES.map((category, categoryIndex) => (
-          <article key={category.title}>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
-              Discipline 0{categoryIndex + 1}
-            </p>
-            <h3 className="mt-3 font-display text-2xl leading-tight text-white sm:text-3xl">
-              {category.title}
-            </h3>
-            <p className="mt-4 text-sm leading-6 text-white/55">{category.description}</p>
-            <ul className="mt-7">
-              {category.skills.map((skill) => (
-                <li key={skill.name} className="border-t border-white/15 py-4">
-                  <h4 className="text-base text-white">{skill.name}</h4>
-                  <p className="mt-2 text-sm leading-6 text-white/55">{skill.description}</p>
-                  <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-white/35">
-                    {skill.level > 0 ? `Level ${skill.level} of 5` : "Exploring"}
+          <article key={category.title} className="flex flex-col">
+            <div className="mb-6">
+              <span className="text-[13px] font-medium tabular-nums text-[#8b95a3]">
+                0{categoryIndex + 1}
+              </span>
+              <h3 className="mt-2 text-[clamp(24px,2.5vw,34px)] font-bold leading-[1.06] tracking-[-0.035em] text-[#f1f3f6]">
+                {category.title}
+              </h3>
+              <p className="mt-3 text-[15px] leading-[1.55] text-[#8b95a3]">
+                {category.description}
+              </p>
+            </div>
+
+            <ul className="mt-auto">
+              {category.skills.map((skill, skillIndex) => (
+                <li
+                  key={skill.name}
+                  className={`border-t border-[#f1f3f6]/12 py-4 ${
+                    skillIndex === category.skills.length - 1 ? "border-b border-[#f1f3f6]/12" : ""
+                  }`}
+                >
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h4 className="text-[16px] font-medium text-[#f1f3f6]">{skill.name}</h4>
+                    <span className="shrink-0 text-[12px] tabular-nums text-[#8b95a3]">
+                      {skill.level > 0 ? `${skill.level}/5` : "Exploring"}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-[14px] leading-[1.5] text-[#8b95a3]">
+                    {skill.description}
                   </p>
                 </li>
               ))}

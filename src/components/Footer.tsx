@@ -10,26 +10,32 @@ const SOCIAL_LINKS = [
 
 export default function Footer({ onScrollToTop }: FooterProps) {
   return (
-    <footer className="agency-section w-full border-t border-white/10 px-6 py-12 text-[#f3f3ee] md:px-12 md:py-16">
-      <header className="mx-auto flex w-full max-w-7xl flex-col justify-between gap-10 md:flex-row md:items-end">
-        <p className="max-w-xl font-display text-2xl leading-relaxed text-white/75 sm:text-3xl">
-          Engineering, illustration, and thoughtful details — brought together on the web.
+    <footer className="agency-section relative w-full border-t border-[#f1f3f6]/12 px-[clamp(20px,4vw,56px)] py-10 font-[family-name:var(--font-grotesk)] text-[#f1f3f6]">
+      <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+        <p className="text-[14px] text-[#8b95a3]">
+          © 2026 Dibyajyoti Rabha · Creative developer and illustrator from Assam
         </p>
-        <nav aria-label="Footer links" className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/50">
+        <nav aria-label="Footer links" className="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-[#8b95a3]">
           {SOCIAL_LINKS.map((link) => (
-            <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="hover:text-white">
+            <a
+              key={link.label}
+              href={link.href}
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-[#f1f3f6]"
+            >
               {link.label}
             </a>
           ))}
-          <button type="button" onClick={onScrollToTop} className="text-white/75 hover:text-white">
-            Back to top
+          <button
+            type="button"
+            onClick={onScrollToTop}
+            className="text-[#f1f3f6] transition hover:text-[#8b95a3]"
+          >
+            Back to top ↑
           </button>
         </nav>
-      </header>
-      <p className="mx-auto mt-12 flex w-full max-w-7xl flex-col justify-between gap-3 border-t border-white/15 pt-5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/35 sm:flex-row">
-        <span>© 2026 Dibyajyoti Rabha</span>
-        <span>Made in Guwahati, Assam</span>
-      </p>
+      </div>
     </footer>
   );
 }

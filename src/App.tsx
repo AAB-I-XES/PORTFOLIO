@@ -207,7 +207,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip select-none bg-black">
+    <div className="relative min-h-screen overflow-x-clip select-none bg-[#030304]">
 
       {/* 1. Loading Preloader Screen */}
       <LoadingScreen 
@@ -257,7 +257,7 @@ export default function App() {
             <div id="smooth-wrapper">
               <div id="smooth-content">
                 <div
-                  className={`relative min-h-screen overflow-x-hidden pointer-events-auto origin-center text-[#141414] transition-[transform,border-radius] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  className={`relative min-h-screen overflow-x-clip pointer-events-auto origin-center text-[#141414] transition-[transform,border-radius] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     isMenuOpen ? "scale-[0.94] translate-y-6 rounded-[28px] shadow-2xl" : ""
                   }`}
                   style={{ backgroundColor: "transparent" }}
