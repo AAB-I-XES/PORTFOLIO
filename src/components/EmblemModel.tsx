@@ -224,10 +224,35 @@ export default function EmblemModel() {
     let pointerY = 0;
     let frame = 0;
     const baseTintColor = new THREE.Color(0xd2d4d7);
+    const defaultLightColor = new THREE.Color(0xdfe9ff);
     const currentTint = new THREE.Color(0xd2d4d7);
     const targetTint = new THREE.Color(0xd2d4d7);
+    const storyTint = new THREE.Color(0x5fb4ff);
+    const storyColorScratch = new THREE.Color(0xd2d4d7);
+    let hasHoverTint = false;
     let currentSpinExtra = 0;
     let targetSpinExtra = 0;
+    let storyCur = 0;
+    const STORY_TINTS = [
+      "#5fb4ff",
+      "#ffb866",
+      "#9d8cff",
+      "#55e0ae",
+      "#ff8294",
+      "#ffd27a",
+    ].map((hex) => new THREE.Color(hex));
+    // Keyframes from Page 3 onward:
+    // [embX, embY, embScale, embOpacity, knotX, knotY, knotSize, blobX, blobY, blobSize]
+    const POST_STORY: ReadonlyArray<
+      readonly [number, number, number, number, number, number, number, number, number, number]
+    > = [
+      [0.38, 0.3, 0.17, 0.7, 0.21, 0.02, 0.19, 0.8, 0.6, 0],
+      [-0.22, 0.03, 0.5, 1, -0.37, 0.28, 0.065, -0.09, -0.2, 0.065],
+      [0.39, 0.3, 0.17, 0.7, 0.11, -0.17, 0.1, 0.28, 0.04, 0.15],
+      [-0.21, 0, 0.52, 1, -0.33, 0.25, 0.09, -0.07, 0.27, 0.055],
+      [0.23, 0.03, 0.4, 0.4, 0.8, -0.7, 0, 0.23, 0.04, 0.2],
+      [0, 0.14, 0.72, 0.9, -0.4, 0.3, 0.05, 0.4, -0.02, 0.06],
+    ];
     const scrollPose = { scale: 1, rotationX: 0, rotationY: 0, lift: 0 };
     const pagePose = {
       x: 0,
@@ -303,8 +328,10 @@ export default function EmblemModel() {
       const customEvent = event as CustomEvent<{ tint?: string | null; spin?: number }>;
       const nextTint = customEvent.detail?.tint;
       if (nextTint) {
+        hasHoverTint = true;
         targetTint.set(nextTint);
       } else {
+        hasHoverTint = false;
         targetTint.copy(baseTintColor);
       }
       targetSpinExtra = customEvent.detail?.spin ?? 0;
@@ -320,7 +347,6 @@ export default function EmblemModel() {
       return Math.max(6, baseDistance + zoomOffset);
     };
     const updatePagePose = () => {
-      const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
       const scrollY = ScrollSmoother.get()?.scrollTop() ?? window.scrollY;
       const progress = clamp01(
@@ -346,7 +372,7 @@ export default function EmblemModel() {
         pagePose.rotationY = 0;
         pagePose.rotationZ = 0;
         pagePose.opacity = 1;
-        return;
+        return 0;
       }
 
       const targetX = wide
@@ -374,28 +400,30 @@ export default function EmblemModel() {
       pagePose.rotationY += (targets.rotationY - pagePose.rotationY) * smoothing;
       pagePose.rotationZ += (targets.rotationZ - pagePose.rotationZ) * smoothing;
       pagePose.opacity += (targets.opacity - pagePose.opacity) * smoothing;
+
+      return workProgress;
     };
 
-    const placeOrbitObject = (
-      object: THREE.Object3D,
+    const computeOrbitCoords = (
       angleOffset: number,
       presence: number,
       sizeRatio: number,
+      embX: number,
+      embY: number,
       visibleWidth: number,
       visibleHeight: number,
       wide: boolean,
     ) => {
-      object.visible = presence > 0.003;
-      if (!object.visible) return;
       const radius = visibleHeight * (wide ? 0.36 : 0.27);
-      const orbitX = emblem.position.x + Math.cos(orbitAngle + angleOffset) * radius * (wide ? 1.35 : 1);
-      const orbitY = emblem.position.y + Math.sin(orbitAngle + angleOffset) * radius * 0.6;
-      object.position.set(
-        mix(angleOffset ? -visibleWidth * 0.9 : visibleWidth * 0.9, orbitX, presence),
-        mix(angleOffset ? -visibleHeight * 0.9 : visibleHeight * 0.6, orbitY, presence),
-        1.4,
-      );
-      object.scale.setScalar(sizeRatio * visibleHeight);
+      const orbitX = embX + Math.cos(orbitAngle + angleOffset) * radius * (wide ? 1.35 : 1);
+      const orbitY = embY + Math.sin(orbitAngle + angleOffset) * radius * 0.6;
+      return {
+        visible: presence > 0.003,
+        x: mix(angleOffset ? -visibleWidth * 0.9 : visibleWidth * 0.9, orbitX, presence),
+        y: mix(angleOffset ? -visibleHeight * 0.9 : visibleHeight * 0.6, orbitY, presence),
+        z: 1.4,
+        scale: sizeRatio * visibleHeight,
+      };
     };
 
     const animate = () => {
@@ -412,75 +440,211 @@ export default function EmblemModel() {
 
       time += 0.01;
       const tSec = now / 1000;
-      updatePagePose();
+      const workProgress = updatePagePose();
       const scrollY = ScrollSmoother.get()?.scrollTop() ?? window.scrollY;
       const deltaY = scrollY - lastScrollY;
       lastScrollY = scrollY;
       scrollVelocity += (Math.min(Math.abs(deltaY), 90) - scrollVelocity) * 0.08;
       orbitAngle += 0.004 + scrollVelocity * 0.0006;
 
+      const vh = Math.max(1, window.innerHeight);
       const bioElement = document.getElementById("bio");
-      const bioTop = bioElement?.getBoundingClientRect().top ?? window.innerHeight;
-      const bioHeight = bioElement?.offsetHeight ?? window.innerHeight;
-      const bioScrollProgress = clamp01(-bioTop / Math.max(1, bioHeight - window.innerHeight));
+      const bioTop = bioElement?.getBoundingClientRect().top ?? vh;
+      const bioHeight = bioElement?.offsetHeight ?? vh;
+      const bioScrollProgress = clamp01(-bioTop / Math.max(1, bioHeight - vh));
 
-      const heroEnd = scrollAnimation?.scrollTrigger?.end ?? window.innerHeight;
-      const introRelease = ease(clamp01((scrollY - heroEnd) / (window.innerHeight * 0.5)));
+      const skillsTop = document.getElementById("skills")?.getBoundingClientRect().top ?? vh * 2;
+      const projectsTop = document.getElementById("projects")?.getBoundingClientRect().top ?? vh * 3;
+      const contactTop = document.getElementById("contact")?.getBoundingClientRect().top ?? vh * 4;
+
+      let storyGoal = 0;
+      if (projectsTop > vh * 0.4) {
+        storyGoal = clamp01((vh * 0.4 - skillsTop) / Math.max(1, projectsTop - skillsTop));
+      } else if (contactTop > vh * 0.4) {
+        storyGoal =
+          1 + clamp01((vh * 0.4 - projectsTop) / Math.max(1, contactTop - projectsTop)) * 3;
+      } else {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+        const contactEnterScroll = scrollY + contactTop - vh * 0.4;
+        const span = Math.max(1, maxScroll - contactEnterScroll);
+        storyGoal = 4 + clamp01((scrollY - contactEnterScroll) / span);
+      }
+      storyCur = reduceMotion ? storyGoal : storyCur + (storyGoal - storyCur) * 0.08;
+
+      const heroEnd = scrollAnimation?.scrollTrigger?.end ?? vh;
+      const introRelease = ease(clamp01((scrollY - heroEnd) / (vh * 0.5)));
       const scrollScale = mix(scrollPose.scale, 1, introRelease);
       const scrollLift = mix(scrollPose.lift, 0, introRelease);
-      currentTint.lerp(targetTint, reduceMotion ? 1 : 0.06);
-      currentSpinExtra += (targetSpinExtra - currentSpinExtra) * (reduceMotion ? 1 : 0.07);
-      material.color.copy(currentTint);
-      knotMaterial.color.copy(currentTint);
 
       const wide = camera.aspect > 1;
       const effectiveDistance = getEffectiveDistance();
       const visibleHeight = 2 * effectiveDistance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const visibleWidth = visibleHeight * camera.aspect;
 
-      emblem.rotation.set(
-        rotationX + scrollPose.rotationX + pagePose.rotationX + (sway ? Math.sin(time * 0.7) * 0.12 : 0),
-        rotationY + scrollPose.rotationY + pagePose.rotationY + introRotationY + currentSpinExtra + (sway ? Math.sin(time) * 0.45 : 0),
-        pagePose.rotationZ,
-      );
-      emblem.scale.setScalar(scrollScale * pagePose.scale * introScale);
-      emblem.position.set(
-        pagePose.x,
-        0.02 * visibleHeight * (1 - introRelease) + scrollLift + pagePose.y,
-        0,
-      );
-      material.opacity = pagePose.opacity * introOpacity;
+      // Page 1 (#hero) & Page 2 (#bio) baseline transforms
+      const bioEmbX = pagePose.x;
+      const bioEmbY = 0.02 * visibleHeight * (1 - introRelease) + scrollLift + pagePose.y;
+      const bioEmbZ = 0;
+      const bioEmbScale = scrollScale * pagePose.scale * introScale;
+      const bioEmbRotX =
+        rotationX +
+        scrollPose.rotationX +
+        pagePose.rotationX +
+        (sway ? Math.sin(time * 0.7) * 0.12 : 0);
+      const bioEmbRotY =
+        rotationY +
+        scrollPose.rotationY +
+        pagePose.rotationY +
+        introRotationY +
+        currentSpinExtra +
+        (sway ? Math.sin(time) * 0.45 : 0);
+      const bioEmbRotZ = pagePose.rotationZ;
+      const bioEmbOpacity = pagePose.opacity * introOpacity;
 
-      pointLight.position.set(pointerX * visibleWidth, -pointerY * visibleHeight, 4);
-
-      placeOrbitObject(
-        codeMarkGroup,
+      const bioKnot = computeOrbitCoords(
         0,
         orbPresence,
         wide ? 0.085 : 0.06,
+        bioEmbX,
+        bioEmbY,
         visibleWidth,
         visibleHeight,
         wide,
       );
-      placeOrbitObject(
-        pencilGroup,
+      const bioKnotRotX = pointerY * 0.5;
+      const bioKnotRotY = Math.sin(tSec * 0.6 + bioScrollProgress * 6) * 0.7 + pointerX * 0.9;
+      const bioKnotRotZ = Math.sin(tSec * 0.4) * 0.12;
+
+      const bioPencil = computeOrbitCoords(
         Math.PI,
         ease(clamp01(orbPresence * 1.3 - 0.15)),
         wide ? 0.075 : 0.055,
+        bioEmbX,
+        bioEmbY,
         visibleWidth,
         visibleHeight,
         wide,
       );
-      codeMarkGroup.rotation.set(
-        pointerY * 0.5,
-        Math.sin(tSec * 0.6 + bioScrollProgress * 6) * 0.7 + pointerX * 0.9,
-        Math.sin(tSec * 0.4) * 0.12,
+      const bioPencilRotX = pointerY * 0.3;
+      const bioPencilRotY = tSec * 0.9 + bioScrollProgress * 8;
+      const bioPencilRotZ = 0.75 + pointerX * 0.3;
+
+      // Page 3+ Story transforms from attached model choreography
+      const n = Math.min(POST_STORY.length - 2, Math.floor(storyCur));
+      const f = clamp01(storyCur - n);
+      const e = ease(f);
+      const burst = Math.sin(f * Math.PI);
+      const frameA = POST_STORY[n];
+      const frameB = POST_STORY[n + 1];
+      const v4 = (index: number) => mix(frameA[index], frameB[index], e);
+      const toWorldX = (x: number) => x * visibleWidth * (wide ? 1 : 0.35);
+      const toWorldY = (y: number) => (wide ? y : 0.2 + y * 0.45) * visibleHeight;
+
+      const storyEmbX = toWorldX(v4(0));
+      const storyEmbY = toWorldY(v4(1));
+      const storyEmbZ = -burst * 2;
+      const storyEmbScale = v4(2) * (wide ? 1 : 0.9) * introScale;
+      const storyEmbRotX = rotationX + 0.1 + pointerY * 0.3 + burst * 0.5;
+      const storyEmbRotY =
+        rotationY -
+        0.3 +
+        (storyCur + 2) * Math.PI * 2 +
+        pointerX * 0.5 +
+        Math.sin(tSec * 0.4) * 0.18 +
+        introRotationY +
+        currentSpinExtra;
+      const storyEmbRotZ = burst * 0.25;
+      const storyEmbOpacity = v4(3) * introOpacity;
+
+      const storyKnotScale = v4(6) * visibleHeight * (wide ? 1 : 0.55) * introScale;
+      const storyKnotX = toWorldX(v4(4));
+      const storyKnotY = toWorldY(v4(5)) + Math.sin(tSec * 0.9 + 4) * 0.08;
+      const storyKnotZ = 1.4 + burst * 1.2;
+      const storyKnotRotX = pointerY * 0.5 + burst;
+      const storyKnotRotY =
+        Math.sin(tSec * 0.6) * 0.55 + pointerX * 0.9 + e * Math.PI * 2;
+      const storyKnotRotZ = Math.sin(tSec * 0.4) * 0.12;
+
+      const storyPencilScale = v4(9) * visibleHeight * (wide ? 1 : 0.55) * introScale;
+      const storyPencilX = toWorldX(v4(7));
+      const storyPencilY = toWorldY(v4(8)) + Math.sin(tSec * 0.9 + 7) * 0.08;
+      const storyPencilZ = 1.4 + burst * 1.2;
+      const storyPencilRotX = pointerY * 0.5 + burst;
+      const storyPencilRotY = tSec * 0.7 + (storyCur + 2) * 5;
+      const storyPencilRotZ = 0.7 + pointerX * 0.3 + burst * 1.5;
+
+      // Tint & lighting (preserving hover overrides while adopting subtle chapter chrome sheen from Page 3+)
+      currentSpinExtra += (targetSpinExtra - currentSpinExtra) * (reduceMotion ? 1 : 0.07);
+      if (workProgress > 0 && !hasHoverTint && !reduceMotion) {
+        storyTint.copy(STORY_TINTS[n]).lerp(STORY_TINTS[n + 1], e);
+        storyColorScratch.copy(baseTintColor).lerp(storyTint, 0.45 * workProgress);
+        currentTint.lerp(storyColorScratch, 0.06);
+        pointLight.color.lerp(storyTint, 0.08);
+        pointLight.intensity = mix(1.6, 2.4, workProgress);
+      } else {
+        currentTint.lerp(targetTint, reduceMotion ? 1 : 0.06);
+        pointLight.color.lerp(
+          hasHoverTint ? targetTint : defaultLightColor,
+          reduceMotion ? 1 : 0.08,
+        );
+        pointLight.intensity = mix(pointLight.intensity, 1.6, 0.08);
+      }
+      material.color.copy(currentTint);
+      knotMaterial.color.copy(currentTint);
+
+      // Blend transforms smoothly across workProgress (0 = Hero/Bio -> 1 = Page 3+ Story)
+      const blend = reduceMotion ? 0 : workProgress;
+      emblem.rotation.set(
+        mix(bioEmbRotX, storyEmbRotX, blend),
+        mix(bioEmbRotY, storyEmbRotY, blend),
+        mix(bioEmbRotZ, storyEmbRotZ, blend),
       );
-      pencilGroup.rotation.set(
-        pointerY * 0.3,
-        tSec * 0.9 + bioScrollProgress * 8,
-        0.75 + pointerX * 0.3,
+      emblem.scale.setScalar(mix(bioEmbScale, storyEmbScale, blend));
+      emblem.position.set(
+        mix(bioEmbX, storyEmbX, blend),
+        mix(bioEmbY, storyEmbY, blend),
+        mix(bioEmbZ, storyEmbZ, blend),
       );
+      material.opacity = mix(bioEmbOpacity, storyEmbOpacity, blend);
+
+      pointLight.position.set(pointerX * visibleWidth, -pointerY * visibleHeight, 4);
+
+      const finalKnotScale = mix(bioKnot.visible ? bioKnot.scale : 0, storyKnotScale, blend);
+      codeMarkGroup.visible = finalKnotScale > 0.01 * visibleHeight || (bioKnot.visible && blend < 0.99);
+      if (codeMarkGroup.visible) {
+        codeMarkGroup.position.set(
+          mix(bioKnot.x, storyKnotX, blend),
+          mix(bioKnot.y, storyKnotY, blend),
+          mix(bioKnot.z, storyKnotZ, blend),
+        );
+        codeMarkGroup.scale.setScalar(Math.max(0.0001, finalKnotScale));
+        codeMarkGroup.rotation.set(
+          mix(bioKnotRotX, storyKnotRotX, blend),
+          mix(bioKnotRotY, storyKnotRotY, blend),
+          mix(bioKnotRotZ, storyKnotRotZ, blend),
+        );
+      }
+
+      const finalPencilScale = mix(
+        bioPencil.visible ? bioPencil.scale : 0,
+        storyPencilScale,
+        blend,
+      );
+      pencilGroup.visible =
+        finalPencilScale > 0.01 * visibleHeight || (bioPencil.visible && blend < 0.99);
+      if (pencilGroup.visible) {
+        pencilGroup.position.set(
+          mix(bioPencil.x, storyPencilX, blend),
+          mix(bioPencil.y, storyPencilY, blend),
+          mix(bioPencil.z, storyPencilZ, blend),
+        );
+        pencilGroup.scale.setScalar(Math.max(0.0001, finalPencilScale));
+        pencilGroup.rotation.set(
+          mix(bioPencilRotX, storyPencilRotX, blend),
+          mix(bioPencilRotY, storyPencilRotY, blend),
+          mix(bioPencilRotZ, storyPencilRotZ, blend),
+        );
+      }
 
       camera.position.set(0, 0, effectiveDistance);
       camera.lookAt(0, 0, 0);
