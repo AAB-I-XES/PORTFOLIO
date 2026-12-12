@@ -1,3 +1,4 @@
+import QRCode from "qrcode";
 import emblemData from "./emblem-data.json";
 
 export interface StudioPassTextures {
@@ -8,6 +9,7 @@ export interface StudioPassTextures {
 
 const CARD_W = 1024;
 const CARD_H = 1440;
+const INSTAGRAM_URL = "https://www.instagram.com/dibo__jyoti/";
 
 function traceEmblemOnCanvas(
   ctx: CanvasRenderingContext2D,
@@ -43,6 +45,64 @@ function traceEmblemOnCanvas(
   grad.addColorStop(1, "#f3f6fa");
   ctx.fillStyle = grad;
   ctx.fill("evenodd");
+  ctx.restore();
+}
+
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+) {
+  const r = Math.min(radius, width / 2, height / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + width - r, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+  ctx.lineTo(x + width, y + height - r);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+  ctx.lineTo(x + r, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawQrCode(
+  ctx: CanvasRenderingContext2D,
+  url: string,
+  boxX: number,
+  boxY: number,
+  boxSize: number,
+) {
+  const qr = QRCode.create(url, { errorCorrectionLevel: "M" });
+  const moduleCount = qr.modules.size;
+  const quietZone = 22;
+  const gridSize = boxSize - quietZone * 2;
+  const cell = gridSize / moduleCount;
+
+  // High-contrast light backing for instant camera recognition
+  ctx.save();
+  drawRoundedRectPath(ctx, boxX, boxY, boxSize, boxSize, 18);
+  ctx.fillStyle = "#f2f4f8";
+  ctx.fill();
+
+  ctx.fillStyle = "#08090c";
+  const offsetX = boxX + quietZone;
+  const offsetY = boxY + quietZone;
+  for (let row = 0; row < moduleCount; row++) {
+    for (let col = 0; col < moduleCount; col++) {
+      if (qr.modules.get(row, col)) {
+        const x = Math.floor(offsetX + col * cell);
+        const y = Math.floor(offsetY + row * cell);
+        const nextX = Math.floor(offsetX + (col + 1) * cell);
+        const nextY = Math.floor(offsetY + (row + 1) * cell);
+        ctx.fillRect(x, y, Math.max(1, nextX - x), Math.max(1, nextY - y));
+      }
+    }
+  }
   ctx.restore();
 }
 
@@ -165,37 +225,49 @@ function createBackTexture(fontLoaded: boolean): string {
   ];
 
   rows.forEach(([label, value], index) => {
-    const y = 396 + index * 164;
+    const y = 372 + index * 140;
     ctx.textAlign = "left";
     ctx.fillStyle = "#8b95a3";
-    ctx.font = `800 24px ${fontFamily}`;
+    ctx.font = `800 22px ${fontFamily}`;
     ctx.fillText(label, 92, y);
 
     ctx.fillStyle = "#f1f3f6";
-    ctx.font = `800 38px ${fontFamily}`;
-    ctx.fillText(value, 92, y + 54);
+    ctx.font = `800 36px ${fontFamily}`;
+    ctx.fillText(value, 92, y + 48);
 
     ctx.strokeStyle = "rgba(241, 243, 246, 0.1)";
     ctx.beginPath();
-    ctx.moveTo(92, y + 106);
-    ctx.lineTo(CARD_W - 92, y + 106);
+    ctx.moveTo(92, y + 92);
+    ctx.lineTo(CARD_W - 92, y + 92);
     ctx.stroke();
   });
 
-  traceEmblemOnCanvas(ctx, 180, 1200, 21);
+  // Instagram QR block on bottom-right with matching handle metadata on bottom-left
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#8b95a3";
+  ctx.font = `800 24px ${fontFamily}`;
+  ctx.fillText("INSTAGRAM", 92, 1002);
 
-  ctx.fillStyle = "#cfd6e0";
-  const barWidths = [10, 4, 16, 6, 8, 22, 4, 12, 6, 18, 8, 4, 14, 10, 6, 20];
-  let barX = 460;
-  for (const w of barWidths) {
-    ctx.fillRect(barX, 1158, w, 84);
-    barX += w + 12;
-  }
+  ctx.fillStyle = "#f1f3f6";
+  ctx.font = `800 40px ${fontFamily}`;
+  ctx.fillText("@DIBO__JYOTI", 92, 1054);
 
   ctx.fillStyle = "#8b95a3";
   ctx.font = `800 22px ${fontFamily}`;
+  ctx.fillText("SCAN QR TO FOLLOW", 92, 1110);
+
+  traceEmblemOnCanvas(ctx, 162, 1252, 19);
+
+  ctx.fillStyle = "#8b95a3";
+  ctx.font = `800 22px ${fontFamily}`;
+  ctx.fillText("DIBRAB.STUDIO", 268, 1254);
+
+  drawQrCode(ctx, INSTAGRAM_URL, CARD_W - 92 - 296, 976, 296);
+
+  ctx.fillStyle = "#8b95a3";
+  ctx.font = `800 20px ${fontFamily}`;
   ctx.textAlign = "right";
-  ctx.fillText("DIBRAB.STUDIO", CARD_W - 92, 1326);
+  ctx.fillText("INSTAGRAM.COM/DIBO__JYOTI", CARD_W - 92, 1322);
 
   return canvas.toDataURL("image/png");
 }
