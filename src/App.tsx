@@ -9,7 +9,7 @@ import EmblemModel from "./components/EmblemModel";
 import Noise from "./components/Noise";
 import HeroSection from "./components/HeroSection";
 import BioSection from "./components/BioSection";
-import SkillsSection from "./components/SkillsSection";
+import ToolsSection from "./components/ToolsSection";
 import ProjectsSection from "./components/ProjectsSection";
 import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
@@ -23,7 +23,7 @@ import { SEO_CONFIG, PERSON_SCHEMA, WEBSITE_SCHEMA } from "./seo/config";
 const navigationItems: StaggeredMenuItem[] = [
   { label: "Home", ariaLabel: "Go to home", link: "#hero" },
   { label: "About", ariaLabel: "Read about Dibyajyoti", link: "#bio", image: aboutMenuImage },
-  { label: "Skills", ariaLabel: "View skills and expertise", link: "#skills", image: skillsMenuImage },
+  { label: "Tools", ariaLabel: "View tools and technologies", link: "#tools", image: skillsMenuImage },
   { label: "Projects", ariaLabel: "Browse selected projects", link: "/projects", image: projectsMenuImage },
   { label: "Contact", ariaLabel: "Go to contact section", link: "#contact", image: contactMenuImage },
 ];
@@ -276,7 +276,7 @@ export default function App() {
                     <HeroSection />
                   </div>
                   <BioSection />
-                  <SkillsSection />
+                  <ToolsSection />
                   <ProjectsSection />
                   <ContactSection />
                   <Footer onScrollToTop={handleScrollToTop} />

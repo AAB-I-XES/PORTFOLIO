@@ -358,9 +358,9 @@ export default function EmblemModel() {
       const visibleHeight = 2 * effectiveDistance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const visibleWidth = visibleHeight * camera.aspect;
       const aboutTop = document.getElementById("bio")?.getBoundingClientRect().top ?? viewportHeight;
-      const skillsTop = document.getElementById("skills")?.getBoundingClientRect().top ?? viewportHeight * 2;
+      const toolsTop = document.getElementById("tools")?.getBoundingClientRect().top ?? viewportHeight * 2;
       const aboutProgress = ease(clamp01((viewportHeight * 0.85 - aboutTop) / (viewportHeight * 0.6)));
-      const workProgress = ease(clamp01((viewportHeight * 0.85 - skillsTop) / (viewportHeight * 0.45)));
+      const workProgress = ease(clamp01((viewportHeight * 0.85 - toolsTop) / (viewportHeight * 0.45)));
       const sectionProgress = aboutProgress * (1 - workProgress);
       orbPresence = reduceMotion ? 0 : sectionProgress;
 
@@ -453,13 +453,13 @@ export default function EmblemModel() {
       const bioHeight = bioElement?.offsetHeight ?? vh;
       const bioScrollProgress = clamp01(-bioTop / Math.max(1, bioHeight - vh));
 
-      const skillsTop = document.getElementById("skills")?.getBoundingClientRect().top ?? vh * 2;
+      const toolsTop = document.getElementById("tools")?.getBoundingClientRect().top ?? vh * 2;
       const projectsTop = document.getElementById("projects")?.getBoundingClientRect().top ?? vh * 3;
       const contactTop = document.getElementById("contact")?.getBoundingClientRect().top ?? vh * 4;
 
       let storyGoal = 0;
       if (projectsTop > vh * 0.4) {
-        storyGoal = clamp01((vh * 0.4 - skillsTop) / Math.max(1, projectsTop - skillsTop));
+        storyGoal = clamp01((vh * 0.4 - toolsTop) / Math.max(1, projectsTop - toolsTop));
       } else if (contactTop > vh * 0.4) {
         storyGoal =
           1 + clamp01((vh * 0.4 - projectsTop) / Math.max(1, contactTop - projectsTop)) * 3;

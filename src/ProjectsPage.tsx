@@ -44,7 +44,7 @@ const CAROUSEL_ITEMS: CircularCarouselItem[] = PROJECTS.map((project) => ({
 const navigationItems: StaggeredMenuItem[] = [
   { label: "Home", ariaLabel: "Go to home", link: "/" },
   { label: "About", ariaLabel: "Read about Dibyajyoti", link: "/#bio" },
-  { label: "Skills", ariaLabel: "View skills and expertise", link: "/#skills" },
+  { label: "Tools", ariaLabel: "View tools and technologies", link: "/#tools" },
   { label: "Projects", ariaLabel: "Browse selected projects", link: "/projects" },
   { label: "Contact", ariaLabel: "Go to contact section", link: "/#contact" },
 ];
