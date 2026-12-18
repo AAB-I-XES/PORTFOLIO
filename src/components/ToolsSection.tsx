@@ -9,10 +9,12 @@ import {
   siBlender,
   siC,
   siCplusplus,
+  siCloudflare,
   siEspressif,
   siFirebase,
   siFigma,
   siFlutter,
+  siGoogle,
   siGooglecloud,
   siJupyter,
   siJavascript,
@@ -30,6 +32,7 @@ import {
   siRos,
   siRust,
   siScikitlearn,
+  siSupabase,
   siTailwindcss,
   siTensorflow,
   siThreedotjs,
@@ -66,6 +69,8 @@ const TOOL_GROUPS: Array<{ title: string; columns: number; tools: Tool[] }> = [
       { name: "MQTT", icon: siMqtt },
       { name: "Firebase", icon: siFirebase },
       { name: "Google Cloud", icon: siGooglecloud },
+      { name: "Supabase", icon: siSupabase },
+      { name: "Cloudflare", icon: siCloudflare },
       { name: "Linux", icon: siLinux },
     ],
   },
@@ -111,6 +116,7 @@ const TOOL_GROUPS: Array<{ title: string; columns: number; tools: Tool[] }> = [
       { name: "Figma", icon: siFigma },
       { name: "Blender", icon: siBlender },
       { name: "Illustrator", monogram: "Ai" },
+      { name: "Google Stitch", icon: siGoogle },
     ],
   },
 ];
@@ -118,13 +124,11 @@ const TOOL_GROUPS: Array<{ title: string; columns: number; tools: Tool[] }> = [
 export default function ToolsSection() {
   const railRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const rail = railRef.current;
     const track = trackRef.current;
-    const progress = progressRef.current;
-    if (!rail || !track || !progress) return;
+    if (!rail || !track) return;
 
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
@@ -146,18 +150,6 @@ export default function ToolsSection() {
           end: () => `+=${distance()}`,
           invalidateOnRefresh: true,
           anticipatePin: 1,
-        },
-      });
-
-      gsap.to(progress, {
-        scaleX: 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: rail,
-          start: "top top",
-          end: () => `+=${distance()}`,
-          scrub: true,
-          invalidateOnRefresh: true,
         },
       });
 
@@ -280,7 +272,6 @@ export default function ToolsSection() {
             </section>
           ))}
         </div>
-        <div className="tools-bar" ref={progressRef} aria-hidden="true" />
       </div>
     </section>
   );
