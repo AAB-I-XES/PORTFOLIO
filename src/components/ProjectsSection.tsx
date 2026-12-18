@@ -86,7 +86,7 @@ const CATEGORIES: FolderCategory[] = [
   },
 ];
 
-const FALLBACK_PROJECTS: Project[] = [
+export const FALLBACK_PROJECTS: Project[] = [
   {
     id: "harmonic",
     title: "HARMONIC",
@@ -444,6 +444,12 @@ export default function ProjectsSection() {
         <h2 className="m-0 text-[15px] font-medium text-[#8b95a3]">
           What comes out of it
         </h2>
+        <a
+          href="/projects"
+          className="text-[13px] font-medium text-[#8b95a3] transition hover:text-[#f1f3f6]"
+        >
+          Open project index ↗
+        </a>
 
         {projects.length > 0 && isRevealed && (
           <nav aria-label="Filter project categories" className="flex flex-wrap gap-x-6 gap-y-2">

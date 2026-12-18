@@ -24,7 +24,7 @@ const navigationItems: StaggeredMenuItem[] = [
   { label: "Home", ariaLabel: "Go to home", link: "#hero" },
   { label: "About", ariaLabel: "Read about Dibyajyoti", link: "#bio", image: aboutMenuImage },
   { label: "Skills", ariaLabel: "View skills and expertise", link: "#skills", image: skillsMenuImage },
-  { label: "Projects", ariaLabel: "Browse selected projects", link: "#projects", image: projectsMenuImage },
+  { label: "Projects", ariaLabel: "Browse selected projects", link: "/projects", image: projectsMenuImage },
   { label: "Contact", ariaLabel: "Go to contact section", link: "#contact", image: contactMenuImage },
 ];
 
@@ -54,6 +54,10 @@ export default function App() {
     }
   };
   const handleMenuItemSelect = (item: StaggeredMenuItem) => {
+    if (item.link.startsWith("/")) {
+      window.location.assign(item.link);
+      return;
+    }
     handleScrollToSection(item.link.replace(/^#/, ""));
   };
   // Scroll back to the very top (Hero)
