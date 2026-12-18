@@ -2,11 +2,11 @@ import { Project, SkillCategory, JourneyMilestone } from "./types";
 
 export const BIO_SUMMARY = {
   name: "DIBYAJYOTI RABHA",
-  title: "Creative Developer & Illustrator",
-  tagline: "Merging code, motion, and hand-drawn illustration into tactile digital experiences.",
-  availability: "Available for select freelance and collaboration opportunities.",
-  intro: "I’m an Electronics and Communication Engineering student at Assam Skill University, Mangaldai, Assam, with a growing focus on building meaningful digital products. My work spans web development, Android development, and creative interface design, with a strong interest in responsive experiences, polished UI systems, and user-centered product thinking.",
-  detailedBio: "I enjoy turning ideas into practical, visually expressive applications across web and mobile platforms. While I work confidently with modern frontend workflows, I am also actively developing Android experiences using Kotlin and React Native, with an emphasis on clean architecture, intuitive UX, and polished interaction design. My practice brings together engineering discipline, creative illustration, and a product mindset rooted in both function and detail."
+  title: "ECE Engineer · Robotics, IoT & Cloud, Web, AI & Android",
+  tagline: "Connecting electronics, robotics, and IoT cloud systems equally with web, AI, and Android software.",
+  availability: "Open to hardware-software collaborations, IoT & AI R&D, and product engineering roles.",
+  intro: "I’m an Electronics and Communication Engineering student at Assam Skill University, Mangaldai, Assam. My work focuses on bridging physical hardware—embedded electronics, robotics, and IoT cloud pipelines—equally with modern web applications, applied AI workflows, and native Android engineering.",
+  detailedBio: "From microcontrollers, sensor-driven robotic builds, and cloud telemetry backends to React web interfaces, AI integrations, and Kotlin/Jetpack Compose Android apps, I build complete end-to-end systems where hardware, intelligence, and mobile or web interfaces work seamlessly together."
 };
 
 export const PROJECTS_DATA: Project[] = [
@@ -74,68 +74,98 @@ export const PROJECTS_DATA: Project[] = [
 
 export const SKILLS_CATEGORIES: SkillCategory[] = [
   {
-    title: "Artistic Direction & Interfaces",
-    description: "The core design principles and languages used to shape the visible layouts, vector graphics, and handcrafted elements.",
+    title: "Electronics & Robotics",
+    description: "Embedded hardware prototyping, sensor fusion, circuit design, and electro-mechanical control rooted in ECE.",
     skills: [
       {
-        name: "Creative Illustration & Graphic Design",
-        level: 5,
-        iconName: "Palette",
-        description: "Vector drafting, custom layouts, character sketches, and visual balance."
-      },
-      {
-        name: "HTML5 & CSS3 Architecture",
-        level: 3,
-        iconName: "FileCode",
-        description: "Semantic structures, advanced typography systems, fluid grid layouts, and custom animations."
-      },
-      {
-        name: "Modern JavaScript / TS",
-        level: 3,
-        iconName: "Code2",
-        description: "Reactive functional patterns, canvas manipulation, and smooth asynchronous rendering."
-      }
-    ]
-  },
-  {
-    title: "Frontend & Hybrid Ecosystems",
-    description: "Modern frameworks and libraries used to construct scalable interfaces, performant single-page apps, and native apps.",
-    skills: [
-      {
-        name: "React.js Framework",
-        level: 2,
-        iconName: "Atom",
-        description: "Component architecture, performance profiling, and state machines."
-      },
-      {
-        name: "React Native",
-        level: 2,
-        iconName: "Smartphone",
-        description: "Native bridges, fluid gestures, offline state, and cross-platform UX."
-      },
-      {
-        name: "Flutter & Dart",
-        level: 0,
-        iconName: "Layers",
-        description: "Reactive widget trees, hardware-accelerated rendering, and custom paints."
-      }
-    ]
-  },
-  {
-    title: "Systems & Native Engineering",
-    description: "The foundational systems and compiled languages used for high-performance computing, mathematical rendering, and native platforms.",
-    skills: [
-      {
-        name: "Kotlin & Android Native",
-        level: 1,
-        iconName: "SmartphoneCharging",
-        description: "Jetpack Compose, background services, custom drawing canvas APIs, and memory optimization."
-      },
-      {
-        name: "C / C++ Foundations",
-        level: 2,
+        name: "Embedded Microcontrollers & Firmware",
+        level: 4,
         iconName: "Cpu",
-        description: "Resource management, algorithms, memory layouts, and graphics math."
+        description: "ESP32, Arduino, STM32, C/C++ firmware, PWM, ADC, and I2C / SPI / UART communication."
+      },
+      {
+        name: "Robotics & Autonomous Control",
+        level: 4,
+        iconName: "Bot",
+        description: "Motor drivers, PID closed-loop tuning, IMU/ultrasonic sensing, and kinematics."
+      },
+      {
+        name: "Circuit Design & Signal Systems",
+        level: 4,
+        iconName: "CircuitBoard",
+        description: "Analog/digital interfacing, power regulation, schematic design, and hardware debugging."
+      }
+    ]
+  },
+  {
+    title: "IoT & Cloud Architecture",
+    description: "Connected edge-to-cloud pipelines linking physical devices with real-time telemetry and remote orchestration.",
+    skills: [
+      {
+        name: "IoT Protocols & Edge Telemetry",
+        level: 4,
+        iconName: "Radio",
+        description: "MQTT brokers, WebSockets, BLE GATT streams, and reliable sensor node ingestion."
+      },
+      {
+        name: "Cloud Infrastructure & APIs",
+        level: 4,
+        iconName: "Cloud",
+        description: "Scalable REST/realtime services, device state persistence, OTA updates, and cloud functions."
+      },
+      {
+        name: "Connected Dashboards & Monitoring",
+        level: 4,
+        iconName: "Activity",
+        description: "Live control consoles, device diagnostics, alerts, and remote actuation interfaces."
+      }
+    ]
+  },
+  {
+    title: "Web & Applied AI",
+    description: "Full-featured web applications, spatial browser experiences, and practical AI systems built for real interaction.",
+    skills: [
+      {
+        name: "Modern Web Engineering (React / TS)",
+        level: 4,
+        iconName: "Code2",
+        description: "Type-safe frontend architecture, responsive layouts, Three.js/WebGL graphics, and performance."
+      },
+      {
+        name: "Applied AI & Intelligent Workflows",
+        level: 4,
+        iconName: "Sparkles",
+        description: "LLM integrations, multimodal APIs, edge inference pipelines, and smart automation."
+      },
+      {
+        name: "UI Architecture & Visual Craft",
+        level: 4,
+        iconName: "Palette",
+        description: "Editorial typography, custom vector graphics, and interactive product design."
+      }
+    ]
+  },
+  {
+    title: "Android Native & Mobile",
+    description: "Native Android apps and mobile clients engineered for hardware control, AI utilities, and everyday speed.",
+    skills: [
+      {
+        name: "Kotlin & Jetpack Compose",
+        level: 4,
+        iconName: "SmartphoneCharging",
+        description: "Declarative native UI, clean MVVM architecture, background services, and custom Canvas APIs."
+      },
+      {
+        name: "BLE & Connected Mobile Clients",
+        level: 4,
+        iconName: "Bluetooth",
+        description: "Wireless robot controllers, IoT device provisioning, and real-time telemetry companions."
+      },
+      {
+        name: "React Native & Cross-Platform",
+        level: 3,
+        iconName: "Smartphone",
+        description: "Fluid touch gestures, offline-first sync, and shared mobile product experiences."
       }
     ]
   }
@@ -144,23 +174,23 @@ export const SKILLS_CATEGORIES: SkillCategory[] = [
 export const JOURNEY_TIMELINE: JourneyMilestone[] = [
   {
     year: "2025 — PRESENT",
-    title: "Independent Creative Developer & Illustrator",
-    role: "Freelance / Open Source Collaborator",
-    description: "Designing bespoke brand websites, drafting vector characters for digital publications, and experimenting with procedural graphics, C++ web assembly, and creative layouts.",
-    tags: ["React", "Illustration", "C++ Engine", "GSAP"]
+    title: "ECE Engineer · Robotics, IoT Cloud, Web, AI & Android",
+    role: "Assam Skill University · Independent Builder",
+    description: "Building embedded electronics and robotics prototypes wired to IoT cloud telemetry alongside modern React web apps, applied AI tools, and native Android companions.",
+    tags: ["ESP32", "Robotics", "IoT Cloud", "Web & AI", "Kotlin"]
   },
   {
     year: "2024 — 2025",
-    title: "Hybrid Mobile Architect",
-    role: "Core Technical Engineer",
-    description: "Led development on multiple React Native and Flutter projects, integrating drawing layers, drawing stroke predictions, and offline-first reactive persistence models.",
-    tags: ["React Native", "Flutter", "Kotlin", "Canvas APIs"]
+    title: "Android Native & Connected Hardware Systems",
+    role: "Mobile & Embedded Developer",
+    description: "Developed native Android apps in Kotlin and Jetpack Compose alongside cross-platform mobile utilities, BLE device bridges, and low-latency drawing pipelines.",
+    tags: ["Kotlin", "Jetpack Compose", "BLE", "React Native"]
   },
   {
     year: "2023 — 2024",
-    title: "Frontend Engineering Specialist",
-    role: "Interactive UI Developer",
-    description: "Focused heavily on interactive HTML/CSS/JS features, building editorial interactive platforms, typographic templates, and optimizing web performance for mobile devices.",
-    tags: ["Javascript", "HTML/CSS", "Web Animation", "SVG Optimization"]
+    title: "Web Interfaces & Core Systems Foundations",
+    role: "Frontend & Systems Developer",
+    description: "Focused on TypeScript, interactive web layouts, WebGL experiments, and C/C++ foundations bridging hardware logic with polished digital experiences.",
+    tags: ["TypeScript", "Three.js", "C/C++", "HTML/CSS"]
   }
 ];

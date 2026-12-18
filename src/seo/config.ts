@@ -1,9 +1,9 @@
 export const SEO_CONFIG = {
   siteName: "Dibyajyoti Rabha",
   siteUrl: "https://dibrab.vercel.app",
-  title: "Dibyajyoti Rabha — Creative Developer & Illustrator",
+  title: "Dibyajyoti Rabha — ECE Engineer · Electronics, Robotics, IoT Cloud, Web, AI & Android",
   description:
-    "Dibyajyoti Rabha is a creative developer and illustrator building polished web and mobile experiences, visual interfaces, and open-source projects from Assam, India.",
+    "Dibyajyoti Rabha is a B.Tech ECE student building electronics, robotics, and IoT cloud systems equally alongside web applications, AI workflows, and Android apps from Assam, India.",
   locale: "en_IN",
   image: "/og-image.svg",
 } as const;
@@ -20,7 +20,7 @@ export const WEBSITE_SCHEMA = {
   name: "Dibyajyoti Rabha",
   url: "https://dibrab.vercel.app/",
   description:
-    "Creative developer and illustrator portfolio featuring web experiences, mobile interfaces, and software projects.",
+    "Engineering portfolio of Dibyajyoti Rabha covering electronics, robotics, IoT and cloud architecture, web development, AI systems, and Android apps.",
   inLanguage: "en-IN",
   publisher: {
     "@type": "Person",
@@ -36,12 +36,13 @@ export const PERSON_SCHEMA = {
   url: "https://dibrab.vercel.app/",
   sameAs: [...SOCIAL_PROFILES],
   description:
-    "Creative developer and illustrator focused on web development, mobile interfaces, and expressive digital products.",
+    "Electronics and Communication Engineering student building electronics, robotics, and IoT cloud systems equally with web, AI, and Android software.",
   knowsAbout: [
-    "Creative Development",
+    "Electronics & Embedded Systems",
+    "Robotics",
+    "IoT & Cloud Architecture",
     "Web Development",
-    "React Development",
-    "Illustration",
-    "Software Development",
+    "Applied AI",
+    "Android Development",
   ],
 };

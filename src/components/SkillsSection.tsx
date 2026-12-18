@@ -1,6 +1,6 @@
 import { SKILLS_CATEGORIES } from "../data";
 
-const DISCIPLINE_TINTS = ["#bcd3ff", "#f0d9b5", "#cdbfff"];
+const DISCIPLINE_TINTS = ["#bcd3ff", "#bfe8d8", "#f0d9b5", "#cdbfff"];
 
 function dispatchEmblemHover(tint: string | null, spin: number) {
   window.dispatchEvent(new CustomEvent("emblem-hover", { detail: { tint, spin } }));
